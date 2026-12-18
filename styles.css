@@ -87,3 +87,27 @@ footer a { color: var(--muted); }
 .sim-table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .sim-table th, .sim-table td { white-space: nowrap; text-align: left; padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .sim-table th { font-weight: 600; }
+.sim-picker { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: .55rem 0; }
+.sim-picker .wrap { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1rem; font-size: .95rem; }
+.sim-picker button { font: inherit; font-size: .9rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .3rem .7rem; cursor: pointer; }
+.sim-picker button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.sim-curves, .sim-dels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.4rem; margin: 1rem 0 .4rem; }
+@media (max-width: 560px) { .sim-curves, .sim-dels { grid-template-columns: 1fr; } }
+.sim-curve, .sim-del { margin: 0; }
+.sim-curve figcaption, .sim-del figcaption { display: flex; justify-content: space-between; gap: .5rem; font-size: .9rem; }
+.sim-curve figcaption b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.sim-curve canvas { display: block; width: 100%; height: 230px; }
+.sim-del canvas { display: block; width: 100%; height: 170px; }
+details { margin: .8rem 0 1rem; font-size: .95rem; }
+summary { cursor: pointer; color: var(--accent); }
+details p { color: var(--ink); }
+:root { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; }
+@media (prefers-color-scheme: dark) { :root { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; } }
+.sim-campbell canvas { display: block; width: 100%; height: 360px; }
+.sim-campbell { margin: 1rem 0 .4rem; }
+.sim-campbell figcaption { display: flex; justify-content: space-between; gap: .5rem; font-size: .9rem; }
+.sim-campbell figcaption b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.sim-note { margin: .2rem 0 .8rem; padding: .6rem .8rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); font-size: .95rem; }
+.sim-events { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .7rem; }
+.sim-events li { display: flex; gap: .7rem; align-items: baseline; }
+.sim-events button { flex: none; font: inherit; font-size: .9rem; color: var(--accent); background: var(--bg); border: 1px solid var(--accent); border-radius: 6px; padding: .25rem .7rem; cursor: pointer; }

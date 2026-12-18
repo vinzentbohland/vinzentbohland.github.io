@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>15 MW wind turbine in turbulent wind: OpenFAST simulations | Vinzent Bohland</title>
-    <meta name="description" content="The IEA Wind 15-MW offshore reference turbine animated from OpenFAST aero-servo-hydro-elastic simulations in turbulent wind and irregular waves.">
+    <title>What happens to a 15 MW wind turbine in different winds? | Vinzent Bohland</title>
+    <meta name="description" content="The IEA Wind 15-MW offshore reference turbine in turbulent wind and waves: OpenFAST simulations replayed in 3D, its power curve and the fatigue loads on blades and tower.">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#1d2733" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0d1116" media="(prefers-color-scheme: dark)">
@@ -12,29 +12,44 @@
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="styles.css">
-    <script type="module" src="turbine/sim/viewer.min.js?v=1"></script>
+    <script type="module" src="turbine/sim/viewer.min.js?v=4"></script>
 </head>
 <body>
 <header class="hero">
     <div class="wrap">
-        <h1>A 15 MW turbine in turbulent wind</h1>
+        <h1>What happens to a 15 MW turbine in different winds?</h1>
         <p class="tagline"><a href="/">Vinzent Bohland</a></p>
     </div>
 </header>
 
+<div class="sim-picker">
+    <div class="wrap">
+        <span id="sim-picker-label">Mean wind speed</span>
+        <div class="sim-cases" id="sim-cases" role="group" aria-labelledby="sim-picker-label">
+            <button type="button" data-case="U08" aria-pressed="false">8 m/s</button>
+            <button type="button" data-case="U12" aria-pressed="true">12 m/s</button>
+            <button type="button" data-case="U18" aria-pressed="false">18 m/s</button>
+            <button type="button" data-case="U24" aria-pressed="false">24 m/s</button>
+        </div>
+        <span id="sim-events-label">Events</span>
+        <div class="sim-cases" role="group" aria-labelledby="sim-events-label">
+            <button type="button" data-case="E_ECD" aria-pressed="false" data-note="Extreme gust with a change of direction. At 20 s the wind starts to rise from 12.6 to 27.6 m/s and at the same time turns by 57° within 10 s. The rotor speeds up to 9.3 rpm, power briefly reaches 18.5 MW, and the controller pitches the blades to catch it. The turbine does not yaw after the wind here, so it ends up running at a large misalignment.">Gust</button>
+            <button type="button" data-case="E_GRID" aria-pressed="false" data-note="Grid loss at 12 m/s. At 40 s the generator is disconnected, so nothing brakes the rotor any more. It overspeeds to 9.3 rpm while the blades turn to feather at 2° per second, then slows down and comes almost to rest about 35 s after the fault. Watch the tower rock back as the thrust drops.">Grid loss</button>
+            <button type="button" data-case="E_PARK" aria-pressed="false" data-note="Fifty-year storm, turbine parked. Ten-minute mean wind 50 m/s at hub height with gusts to 68 m/s, waves with a significant height of 11 m. The blades are feathered and the rotor idles freely, so it carries only a fraction of the operating loads.">Storm, parked</button>
+        </div>
+    </div>
+</div>
+
 <main class="wrap">
     <section id="sim">
+        <h2>Watch it run</h2>
+        <p>Each replay is ten minutes of the turbine in gusty wind and waves at the chosen mean wind speed, or one of the events further down, computed beforehand by a wind turbine simulation code and replayed here. Everything that moves, from the spinning rotor and the turning blades to the bending of blades and tower and the waves, comes from that simulation.</p>
+        <p class="sim-note" id="sim-note" aria-live="polite" hidden></p>
         <div class="sim-stage">
             <canvas class="sim-canvas turbine-viewer" aria-label="Animated 3D model of the IEA 15 MW wind turbine, moved by the simulation results: rotor speed, blade pitch, blade and tower deflection, and waves"></canvas>
             <p class="sim-status" role="status">Loading simulation…</p>
         </div>
         <div class="sim-controls">
-            <div class="sim-cases" id="sim-cases" role="group" aria-label="Mean wind speed">
-                <button type="button" data-case="U08" aria-pressed="false">8 m/s</button>
-                <button type="button" data-case="U12" aria-pressed="true">12 m/s</button>
-                <button type="button" data-case="U18" aria-pressed="false">18 m/s</button>
-                <button type="button" data-case="U24" aria-pressed="false">24 m/s</button>
-            </div>
             <button type="button" id="sim-play" aria-pressed="true">Pause</button>
             <label class="sim-range">Time <input type="range" id="sim-time" min="0" max="599.9" step="0.1" value="0"> <output id="sim-clock">0.0 s</output></label>
             <label>Speed <select id="sim-speed"><option value="0.5">0.5×</option><option value="1" selected>1× (real time)</option><option value="2">2×</option><option value="5">5×</option></select></label>
@@ -42,31 +57,99 @@
         </div>
         <p class="meta">Drag to orbit, scroll or pinch to zoom. Click or drag in a chart to jump in time.</p>
         <div class="sim-charts" id="sim-charts"></div>
+        <details>
+            <summary>Engineer details</summary>
+            <p>The runs use <a href="https://github.com/OpenFAST/openfast">OpenFAST</a> 4.2.1, coupling blade-element momentum aerodynamics with unsteady airfoil aerodynamics (AeroDyn), modal structural dynamics of blades, drivetrain and tower (ElastoDyn), the ROSCO 2.10 pitch and torque controller (ServoDyn), the monopile as a finite-element substructure (SubDyn) and wave loads (SeaState, HydroDyn). The model is the official OpenFAST input deck of the IEA Wind 15-MW reference turbine on its monopile. Only the inflow, the sea state, the initial pitch and rotor speed (steady-state values for the mean wind) and the output channels were changed.</p>
+            <p>The animation shows rotor azimuth, the three blade pitch angles, ElastoDyn's blade deflection in flap and edge direction (reconstructed exactly from its three blade modes), tower bending from its two fore-aft and two side-to-side modes, the six-degree-of-freedom motion of the transition piece, and the sea surface rebuilt from the simulated wave elevation with linear wave theory.</p>
+        </details>
+    </section>
+
+    <section id="power">
+        <h2>How much power?</h2>
+        <p>Below about 10.6 m/s, power grows roughly with the cube of the wind speed. Above that the generator is at its 15 MW limit, so the controller turns the blades out of the wind to shed the excess. That is why the power curve flattens, and why the push of the wind on the rotor, the thrust, is largest around that point rather than in a storm. The large coloured dot is the turbine right now in the replay; in gusty wind it wanders around the ideal curve.</p>
+        <div class="sim-curves">
+            <figure class="sim-curve">
+                <figcaption><span>Power</span><b></b></figcaption>
+                <canvas data-curve="power" role="img" aria-label="Power versus wind speed: steady-state curve rising to 15 MW at 10.6 m/s and flat until cut-out at 25 m/s, with the ten-minute averages of the four simulations close to it"></canvas>
+            </figure>
+            <figure class="sim-curve">
+                <figcaption><span>Rotor thrust</span><b></b></figcaption>
+                <canvas data-curve="thrust" role="img" aria-label="Rotor thrust versus wind speed: steady-state curve peaking at about 2.5 MN at rated wind speed and falling to about 1 MN at 25 m/s, with the ten-minute averages of the four simulations"></canvas>
+            </figure>
+        </div>
+        <p class="meta">Line: steady-state curve. Circles with bars: ten-minute mean ± one standard deviation of each simulation, filled for the selected wind speed. Small grey dots: the last 30 s of the replay.</p>
+        <details>
+            <summary>Engineer details</summary>
+            <p>The steady-state curve is the turbine's published rotor performance table (<code>Documentation/IEA-15-240-RWT_tabular.xlsx</code>, sheet <i>Rotor Performance</i>), computed by WISDEM with the blade-element momentum solver CCBlade for uniform, steady inflow and the controller's optimal set points. Rated wind speed is 10.59 m/s, cut-in 3 m/s, cut-out 25 m/s.</p>
+            <p>The simulation points use the rotor-disk-averaged wind speed from AeroDyn (<code>RtVAvgxh</code>) instead of the single hub-height point, because a 240 m rotor averages out small eddies. Even so, the ten-minute averages need not sit on the steady curve: power is a nonlinear function of the wind speed, the rotor cannot follow fast gusts, and near rated wind speed the turbine switches between operating regions. This is why the 12 m/s case averages 14.6 MW rather than 15 MW, and why its mean thrust lies above the steady curve.</p>
+        </details>
+    </section>
+
+    <section id="campbell">
+        <h2>Will it shake itself apart?</h2>
+        <p>Every structure has natural frequencies at which it likes to sway, like a guitar string has its note. The rotor knocks on the tower once per revolution (1P), for example from a slightly uneven blade, and three times per revolution (3P) as each blade passes the tower. If one of these knocks matched a natural frequency, the vibration would build up. The chart shows the turbine's natural frequencies against wind speed, with the 1P and 3P rhythms as dashed lines. The tower's first frequency of about 0.17 Hz sits in the gap between 1P and 3P over the whole operating range, a so-called soft-stiff design. The vertical line marks the rotor speed in the replay right now.</p>
+        <figure class="sim-campbell">
+            <figcaption><span>Natural frequencies and rotor excitation</span><b></b></figcaption>
+            <canvas data-campbell role="img" aria-label="Campbell diagram from 3 to 25 m/s: the first tower bending frequencies at about 0.17 Hz lie between the once-per-revolution line, at most 0.13 Hz, and the three-per-revolution line, at least 0.25 Hz. The first edgewise blade modes lie at about 0.62 and 0.85 Hz and the second flapwise blade modes between about 1.2 and 1.5 Hz."></canvas>
+        </figure>
+        <p class="meta">Coloured lines: natural frequencies (whirling blade modes split into a backward and a forward branch). Dashed grey lines: multiples of the rotor speed from the steady operating schedule. Vertical line: the rotor speed in the replay.</p>
+        <details>
+            <summary>Engineer details</summary>
+            <p>Blade frequencies come from OpenFAST linearisations of the same model (ElastoDyn with SubDyn monopile, AeroDyn, InflowWind) at steady, uniform wind speeds between 4 and 24 m/s. At each operating point OpenFAST trims to the steady state (<code>CalcSteady</code>, rotor speed and pitch from the operating schedule, generator and yaw degrees of freedom off, controller off, unsteady aerodynamics and dynamic inflow off, no waves) and writes linear models at 12 rotor azimuths. These are transformed to the fixed frame with the multi-blade coordinate transform (MBC3) and averaged, using the Campbell post-processing in <a href="https://github.com/OpenFAST/openfast_toolbox">openfast_toolbox</a>. Modes are assigned to blade families by their participation; whirling modes appear as a backward- and forward-whirl pair about ±1P apart in the fixed frame.</p>
+            <p>Simplifications: the first flapwise blade modes are aerodynamically overdamped (damping ratio above 0.5) and therefore not shown; the collective first edgewise mode could not be separated from the drivetrain and is not shown. The rated operating point (10.59 m/s) did not converge in the trim and is left out, so the lines interpolate across it.</p>
+            <p>The tower lines are not from the linearisation. Coupled with the SubDyn monopile it gave an inconsistent split of 0.137 Hz side-to-side and 0.200 Hz fore-aft, while free-decay simulations of the same model (no wind, no waves, rotor parked) give 0.172 Hz side-to-side and 0.173 Hz fore-aft, consistent with the peaks in the spectra of the turbulent runs (about 0.18 Hz). The free-decay values are shown, constant over wind speed, since aerodynamics changes the tower damping much more than its frequency.</p>
+        </details>
+    </section>
+
+    <section id="fatigue">
+        <h2>What does it cost the structure?</h2>
+        <p>Every gust and every turn of the rotor bends the blades and the tower a little. Millions of such cycles add up and slowly tire the material, which is called fatigue. The bars condense each ten-minute run into one number, the damage-equivalent load: the steady back-and-forth load that would cause the same fatigue damage. A higher bar means the structure ages faster in that wind.</p>
+        <div class="sim-dels">
+            <figure class="sim-del"><figcaption><span></span></figcaption><canvas data-del="bladeFlap" role="img"></canvas></figure>
+            <figure class="sim-del"><figcaption><span></span></figcaption><canvas data-del="bladeEdge" role="img"></canvas></figure>
+            <figure class="sim-del"><figcaption><span></span></figcaption><canvas data-del="towerFA" role="img"></canvas></figure>
+            <figure class="sim-del"><figcaption><span></span></figcaption><canvas data-del="towerSS" role="img"></canvas></figure>
+        </div>
+        <details>
+            <summary>Engineer details</summary>
+            <p>Moments are taken from ElastoDyn: blade 1 root bending about the pitching blade axes (<code>RootMyb1</code> flapwise, <code>RootMxb1</code> edgewise) and tower base bending fore-aft and side-to-side (<code>TwrBsMyt</code>, <code>TwrBsMxt</code>) at the transition piece, 15 m above sea level. Each 600 s series is rainflow-counted (ASTM E1049, half cycles counted as ½), and the damage-equivalent load is DEL = (Σ n<sub>i</sub> S<sub>i</sub><sup>m</sup> / N<sub>eq</sub>)<sup>1/m</sup> with N<sub>eq</sub> = 600, a 1 Hz equivalent over the ten minutes. The Wöhler (S-N curve) exponent is m = 10 for the composite blade root and m = 4 for the steel tower, the values customary in wind turbine design. There is no mean-stress correction.</p>
+            <p>Each bar is one ten-minute realisation with one turbulence seed, so values vary by several per cent from seed to seed. The bars are not weighted by how often each wind speed occurs, so they compare wind speeds rather than predict a lifetime. The edgewise blade load hardly changes with the wind because it is dominated by the blade's own weight swinging around once per revolution.</p>
+        </details>
+    </section>
+
+    <section id="events">
+        <h2>When things go wrong</h2>
+        <p>Turbines are not designed for average days. Their strength is checked against rare events that the IEC 61400-1 design standard defines precisely: sudden gusts, faults, and storms in which the turbine has shut down. Three of them can be replayed in the viewer above, with a note on what to watch for.</p>
+        <ul class="sim-events">
+            <li><button type="button" data-case="E_ECD" aria-pressed="false">Replay</button> <b>Extreme gust with direction change.</b> The wind jumps by 15 m/s and turns by 57° within ten seconds, the sort of front that passes with a squall line.</li>
+            <li><button type="button" data-case="E_GRID" aria-pressed="false">Replay</button> <b>Grid loss.</b> The electrical grid disappears at full power, the generator torque vanishes, and the rotor has to be stopped with the blades alone.</li>
+            <li><button type="button" data-case="E_PARK" aria-pressed="false">Replay</button> <b>Fifty-year storm, parked.</b> The strongest ten-minute wind expected once in fifty years, with the matching sea, while the turbine stands still with feathered blades.</li>
+        </ul>
+        <details>
+            <summary>Engineer details</summary>
+            <p><b>Gust</b>: IEC 61400-1 design load case (DLC) 1.4, extreme coherent gust with direction change (ECD) at rated wind speed plus 2 m/s, 12.6 m/s. Gust amplitude V<sub>cg</sub> = 15 m/s and direction change θ<sub>cg</sub> = 720°/V<sub>hub</sub> = 57.1°, both as 1 − cos ramps over T = 10 s, starting at 40 s of the simulation (20 s in the replay). Uniform wind with power-law shear exponent 0.14 and no turbulence, from an InflowWind uniform wind file; normal sea state for 12 m/s. Yaw is locked, as the standard assumes the yaw system cannot follow within 10 s.</p>
+            <p><b>Grid loss</b>: DLC 2.1 with loss of the electrical network, in the same turbulent 12 m/s wind and waves as the 12 m/s case. At 60 s of the simulation (40 s in the replay) ServoDyn disconnects the generator (<code>TimGenOf</code>) and starts a pitch manoeuvre to 90° at 2°/s on all blades (<code>TPitManS</code>, <code>PitManRat</code>); the ROSCO pitch command is overridden from then on. No mechanical brake is applied. A full DLC 2.1 analysis would vary the fault time, the wind seed and the pitch rate.</p>
+            <p><b>Storm</b>: DLC 6.1, parked with all blades at 90°, generator disconnected, rotor free to idle. Turbulent extreme wind model (EWM) with a 50-year ten-minute mean of 50 m/s at hub height (V<sub>ref</sub> for class I) and turbulence intensity 0.11 (TurbSim gave 10.3 % for this seed), power-law shear exponent 0.14 as in the other cases (the standard uses 0.11 for this wind model). Waves are the 50-year JONSWAP sea state H<sub>s</sub> = 11.3 m, T<sub>p</sub> = 18.5 s from table 6-2 of the turbine's definition report. The standard also asks for yaw misalignments of ±8° and several seeds; here only one seed and zero misalignment are run. At this wave steepness in 30 m of water, linear wave theory is a rough approximation and the largest waves would in reality break.</p>
+        </details>
     </section>
 
     <section>
-        <h2>What you're seeing</h2>
-        <p>Every motion here comes from a pre-computed simulation with <a href="https://github.com/OpenFAST/openfast">OpenFAST</a>, the open-source wind turbine simulation code maintained by NREL. It couples blade aerodynamics, the elastic blades and tower, the pitch and torque controller, the monopile and the waves. The model is the official OpenFAST input deck of the IEA Wind 15-MW reference turbine on its monopile, unchanged apart from the wind, the sea state and the list of output channels. Each run is ten minutes of turbulent wind and irregular waves, the standard length for a load simulation; your browser only replays the results.</p>
-        <p>The rotor speed, the three blade pitch angles, the bending of each blade in flap and edge direction, the tower bending, the motion of the transition piece and the wave surface all follow the simulation. Pick a wind speed to compare the operating regions: at 8 m/s the controller keeps the blades at fine pitch and tracks the best tip-speed ratio, at 12 m/s the turbine sits just above rated power and pitches to hold 15 MW, and at 18 and 24 m/s it pitches the blades far out of the wind.</p>
-    </section>
-
-    <section>
-        <h2>Load cases</h2>
+        <h2>About the simulations</h2>
         <div class="table-wrap">
         <table class="sim-table">
             <thead><tr><th>Case</th><th>Mean wind at hub</th><th>Turbulence intensity</th><th>Waves (JONSWAP)</th><th>Mean power</th><th>Max. flapwise tip deflection</th></tr></thead>
             <tbody id="sim-table-body">
-                <tr><td>8 m/s</td><td>8.2 m/s</td><td>22.8 %</td><td>H<sub>s</sub> 1.32 m, T<sub>p</sub> 8.0 s</td><td>7.3 MW</td><td>17.8 m</td></tr>
-                <tr><td>12 m/s</td><td>12.1 m/s</td><td>16.6 %</td><td>H<sub>s</sub> 1.84 m, T<sub>p</sub> 7.4 s</td><td>14.6 MW</td><td>20.0 m</td></tr>
-                <tr><td>18 m/s</td><td>17.9 m/s</td><td>13.7 %</td><td>H<sub>s</sub> 3.06 m, T<sub>p</sub> 8.0 s</td><td>15.0 MW</td><td>12.3 m</td></tr>
-                <tr><td>24 m/s</td><td>24.4 m/s</td><td>14.1 %</td><td>H<sub>s</sub> 4.52 m, T<sub>p</sub> 9.5 s</td><td>14.9 MW</td><td>9.1 m</td></tr>            </tbody>
+                <tr><td>8 m/s</td><td>8.3 m/s</td><td>22.8 %</td><td>H<sub>s</sub> 1.32 m, T<sub>p</sub> 8.0 s</td><td>7.3 MW</td><td>17.8 m</td></tr>
+                <tr><td>12 m/s</td><td>12.2 m/s</td><td>16.6 %</td><td>H<sub>s</sub> 1.84 m, T<sub>p</sub> 7.4 s</td><td>14.6 MW</td><td>20.0 m</td></tr>
+                <tr><td>18 m/s</td><td>18.0 m/s</td><td>13.7 %</td><td>H<sub>s</sub> 3.06 m, T<sub>p</sub> 8.0 s</td><td>15.0 MW</td><td>12.3 m</td></tr>
+                <tr><td>24 m/s</td><td>24.5 m/s</td><td>14.1 %</td><td>H<sub>s</sub> 4.52 m, T<sub>p</sub> 9.5 s</td><td>14.9 MW</td><td>9.1 m</td></tr>
+                <tr><td>Gust (DLC 1.4), 80 s</td><td>22.9 m/s</td><td>–</td><td>H<sub>s</sub> 1.84 m, T<sub>p</sub> 7.4 s</td><td>15.1 MW</td><td>12.9 m</td></tr>
+                <tr><td>Grid loss (DLC 2.1), 130 s</td><td>10.1 m/s</td><td>14.8 %</td><td>H<sub>s</sub> 1.84 m, T<sub>p</sub> 7.4 s</td><td>4.6 MW</td><td>17.9 m</td></tr>
+                <tr><td>Storm, parked (DLC 6.1), 600 s</td><td>50.3 m/s</td><td>10.4 %</td><td>H<sub>s</sub> 11.31 m, T<sub>p</sub> 18.5 s</td><td>0.0 MW</td><td>8.5 m</td></tr>            </tbody>
         </table>
         </div>
-        <p class="meta">Common settings: IEC 61400-1 normal turbulence model, class B (reference turbulence intensity 0.14), Kaimal spectra, power-law shear exponent 0.14, generated with TurbSim on a 19 × 19 grid over 270 m × 270 m (15 m spacing). Wind and waves both come from the same direction, along the rotor axis, without yaw misalignment. Significant wave heights and peak periods follow the wind-wave relation in table 6-2 of the turbine's definition report. Water depth 30 m. OpenFAST 4.2.1 with the ROSCO 2.10 controller; time step 0.005 s, 660 s simulated, the first 60 s discarded as start-up transient; results stored at 10 Hz.</p>
-    </section>
-
-    <section>
-        <h2>What is simplified</h2>
+        <p class="meta">Common settings: IEC 61400-1 normal turbulence model, class B (reference turbulence intensity 0.14), Kaimal spectra, power-law shear exponent 0.14, generated with TurbSim on a 19 × 19 grid over 270 m × 270 m (15 m spacing), one seed per wind speed. Wind and waves both come from the same direction, along the rotor axis, without yaw misalignment. Significant wave heights and peak periods follow the wind-wave relation in table 6-2 of the turbine's definition report. Water depth 30 m. OpenFAST 4.2.1 with the ROSCO 2.10 controller; time step 0.005 s, 660 s simulated, the first 60 s discarded as start-up transient; results stored at 10 Hz. The event cases are shorter: the gust case simulates 100 s and the grid-loss case 150 s, of which the first 20 s are discarded; the storm case runs like the others. Event details are under <a href="#events">When things go wrong</a>.</p>
+        <h3>What is simplified</h3>
         <ul>
             <li>The blades and tower deform exactly as OpenFAST's structural model (ElastoDyn) computes them: two flapwise and one edgewise mode per blade, two fore-aft and two side-to-side modes for the tower. That model is itself a reduced one; torsion of the blades is not modelled.</li>
             <li>Cross-sections are moved with the deflection but not rotated with the local bending slope, which shifts the blade surface by a few centimetres at most.</li>
@@ -74,11 +157,8 @@
             <li>The sea surface is rebuilt from the simulated wave elevation at the monopile, using linear wave theory for long-crested waves travelling with the wind. That matches the simulation's unidirectional first-order waves, but the wave field only exists near the turbine.</li>
             <li>Spinner and nacelle shapes are schematic, as on the <a href="turbine.html">3D model page</a>.</li>
         </ul>
-    </section>
-
-    <section>
-        <h2>Credits</h2>
-        <p class="meta">Turbine model: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a> (OpenFAST monopile model with ROSCO, and the windIO geometry for the 3D shape), developed within IEA Wind TCP Task 37 by NREL, DTU and the University of Maine, <a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>. Gaertner et al. (2020), <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</a>, NREL/TP-5000-75698. Simulation: <a href="https://github.com/OpenFAST/openfast">OpenFAST</a> and TurbSim (Apache License 2.0), <a href="https://github.com/NREL/ROSCO">ROSCO</a> (Apache License 2.0). The scripts that set up the runs and reduce the results are in <a href="https://github.com/vinzentbohland/vinzentbohland.github.io/tree/main/turbine/tools">turbine/tools</a>. Rendering: <a href="https://threejs.org/">three.js</a> (<a href="turbine/sim/LICENSE-three.txt">MIT License</a>), hosted on this site.</p>
+        <h3>Credits</h3>
+        <p class="meta">Turbine model: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a> (OpenFAST monopile model with ROSCO, the rotor performance table, and the windIO geometry for the 3D shape), developed within IEA Wind TCP Task 37 by NREL, DTU and the University of Maine, <a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>. Gaertner et al. (2020), <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</a>, NREL/TP-5000-75698. Simulation: <a href="https://github.com/OpenFAST/openfast">OpenFAST</a> and TurbSim (Apache License 2.0), <a href="https://github.com/NREL/ROSCO">ROSCO</a> (Apache License 2.0). Rainflow counting: <a href="https://github.com/iamlikeme/rainflow">rainflow</a> (MIT License). The scripts that set up the runs and reduce the results are in <a href="https://github.com/vinzentbohland/vinzentbohland.github.io/tree/main/turbine/tools">turbine/tools</a>. Rendering: <a href="https://threejs.org/">three.js</a> (<a href="turbine/sim/LICENSE-three.txt">MIT License</a>), hosted on this site.</p>
     </section>
 </main>
 

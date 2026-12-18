@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { initAnalysis, drawAnalysis } from './sim-analysis.src.js';
 
 const BASE = 'turbine/sim/';
 const DEG = Math.PI / 180;
@@ -15,7 +16,7 @@ const canvas = root.querySelector('canvas.sim-canvas');
 const ui = {
   status: root.querySelector('.sim-status'), play: document.getElementById('sim-play'), time: document.getElementById('sim-time'),
   clock: document.getElementById('sim-clock'), speed: document.getElementById('sim-speed'), scale: document.getElementById('sim-scale'),
-  cases: document.getElementById('sim-cases'), readouts: document.getElementById('sim-readouts'), charts: document.getElementById('sim-charts'),
+  cases: document.querySelector('.sim-picker'), note: document.getElementById('sim-note'), readouts: document.getElementById('sim-readouts'), charts: document.getElementById('sim-charts'),
 };
 
 // ---------- renderer / scene ----------
@@ -49,7 +50,7 @@ function waveNumber(w, h) {                                                     
 
 // ---------- state ----------
 let parts = null, data = null, meta = null, idx = {}, t = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-let speed = 1, scale = 1, caseId = null, blades = [], tower = null, sea = null, rig = {};
+let speed = 1, scale = 1, caseId = null, wasEvent = false, blades = [], tower = null, sea = null, rig = {};
 
 async function loadParts() {
   const gltf = await new GLTFLoader().loadAsync(BASE + 'iea-15-240-rwt-parts.glb?v=1');
@@ -112,13 +113,15 @@ function setWaves() {
 
 async function loadCase(id) {
   caseId = id; ui.status.textContent = 'Loading simulation…'; ui.status.hidden = false;
-  const [m, buf] = await Promise.all([fetch(`${BASE}${id}.json?v=1`).then(r => r.json()), fetch(`${BASE}${id}.bin?v=1`).then(r => r.arrayBuffer())]);
+  const [m, buf] = await Promise.all([fetch(`${BASE}${id}.json?v=3`).then(r => r.json()), fetch(`${BASE}${id}.bin?v=3`).then(r => r.arrayBuffer())]);
   if (id !== caseId) return;
   meta = m; data = new Int16Array(buf); idx = Object.fromEntries(meta.channels.map((c, i) => [c, i]));
   if (!blades.length) buildRig();
-  setWaves(); ui.time.max = (meta.n - 1) * meta.dt; t = Math.min(t, +ui.time.max);
-  for (const b of ui.cases.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.case === id));
-  buildCharts(); ui.status.hidden = true;
+  const event = id.startsWith('E_'), btn = ui.cases.querySelector(`button[data-case="${id}"]`);
+  setWaves(); ui.time.max = (meta.n - 1) * meta.dt; t = event || wasEvent ? 0 : Math.min(t, +ui.time.max); wasEvent = event;
+  for (const b of document.querySelectorAll('button[data-case]')) b.setAttribute('aria-pressed', String(b.dataset.case === id));
+  ui.note.textContent = btn?.dataset.note || ''; ui.note.hidden = !btn?.dataset.note;
+  buildCharts(); drawAnalysis(); ui.status.hidden = true;
 }
 
 // value of channel c at time t (linear interpolation between 10 Hz samples; azimuth unwrapped)
@@ -173,11 +176,13 @@ const SERIES = [
   ['ttDx', 'Tower-top displacement, fore-aft', 'm', 2],
   ['wave', 'Wave elevation at the monopile', 'm', 2],
 ];
+// per-case swaps: the gust case turns the wind, which matters more than its small waves
+const SWAP = { E_ECD: { wave: ['windDir', 'Wind direction relative to the rotor axis', '°', 1] } };
 let charts = [];
 function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
 function buildCharts() {
   ui.charts.textContent = ''; charts = [];
-  for (const [c, label, unit, dp] of SERIES) {
+  for (const [c, label, unit, dp] of SERIES.map(s => SWAP[caseId]?.[s[0]] || s)) {
     const fig = document.createElement('figure'); fig.className = 'sim-chart';
     const cap = document.createElement('figcaption');
     const name = document.createElement('span'); name.textContent = label;
@@ -231,7 +236,7 @@ function frame(now) {
   if (meta && blades.length) {
     if (playing) { t += dt * speed; if (t > +ui.time.max) t = 0; }
     pose(); ui.time.value = t; ui.clock.textContent = `${t.toFixed(1)} s`;
-    if (now - lastChart > 100) { drawCharts(false); lastChart = now; }
+    if (now - lastChart > 100) { drawCharts(false); drawAnalysis(); lastChart = now; }
   }
   resize(); controls.update(); renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -241,9 +246,13 @@ ui.play.addEventListener('click', () => setPlaying(!playing));
 ui.time.addEventListener('input', () => { t = +ui.time.value; });
 ui.speed.addEventListener('change', () => { speed = +ui.speed.value; });
 ui.scale.addEventListener('change', () => { scale = +ui.scale.value; });
-ui.cases.addEventListener('click', e => { const b = e.target.closest('button[data-case]'); if (b) loadCase(b.dataset.case); });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => meta && drawCharts(true));
-addEventListener('resize', () => meta && drawCharts(true));
+document.addEventListener('click', e => {                     // picker buttons, and "replay" buttons further down the page
+  const b = e.target.closest('button[data-case]'); if (!b) return;
+  loadCase(b.dataset.case); if (!ui.cases.contains(b)) root.scrollIntoView({ behavior: 'smooth' }); if (!playing) setPlaying(true);
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (meta) { drawCharts(true); drawAnalysis(); } });
+addEventListener('resize', () => { if (meta) { drawCharts(true); drawAnalysis(); } });
+initAnalysis(BASE, () => ({ caseId, t, val, ready: !!meta && idx.windRot !== undefined && caseId.startsWith('U') })).then(() => meta && drawAnalysis());
 
 setPlaying(playing);
 loadParts().then(() => loadCase(ui.cases.querySelector('button[aria-pressed="true"]')?.dataset.case || ui.cases.querySelector('button').dataset.case))

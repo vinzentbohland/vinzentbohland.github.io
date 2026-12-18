@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Re-run the OpenFAST cases behind turbine-simulation.html.
 # Needs: openfast 4.2.1, turbsim and rosco 2.10 (conda-forge), a checkout of IEAWindSystems/IEA-15-240-RWT,
-# and python with openfast-io + numpy. Usage: run_openfast_cases.sh <IEA-15-240-RWT checkout> <work dir>
+# and python with openfast-io, numpy, pandas, openpyxl and rainflow. Usage: run_openfast_cases.sh <IEA-15-240-RWT checkout> <work dir>
 set -euo pipefail
 RWT=$(realpath "$1"); WORK=$(realpath -m "$2"); TOOLS=$(dirname "$(realpath "$0")"); OUT="$TOOLS/../sim"
 export DISCON="${DISCON:-$CONDA_PREFIX/lib/libdiscon.so}"
@@ -20,3 +20,8 @@ done; wait
 for c in $CASES; do IFS=: read U HS TP P0 W0 <<<"$c"; ID=$(printf 'U%02d' "$U"); D="$WORK/$ID/IEA-15-240-RWT-Monopile"
   python "$TOOLS/of_extract.py" "$D/$ID.outb" "$D/IEA-15-240-RWT-Monopile_ElastoDyn_tower.dat" "$OUT/$ID.bin" "$OUT/$ID.json" 60 660
 done
+python "$TOOLS/of_summary.py" "$RWT/Documentation/IEA-15-240-RWT_tabular.xlsx" "$OUT/summary.json" \
+  $(for c in $CASES; do IFS=: read U HS TP P0 W0 <<<"$c"; ID=$(printf 'U%02d' "$U"); echo -n "$ID=$WORK/$ID/IEA-15-240-RWT-Monopile/$ID.outb "; done)
+# Campbell diagram (blade modes; tower frequencies from free decay) and IEC events: see of_setup_lin.py, of_campbell.py
+# and of_setup_event.py (ecd = DLC 1.4, grid = DLC 2.1, park = DLC 6.1 with turbsim_ewm50.inp). Extract windows:
+# ECD 20-100 s, GRID 20-150 s, PARK 60-660 s; then of_summary.py ... campbell=<campbell.json> and sim_table.py.
