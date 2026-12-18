@@ -35,7 +35,7 @@ rec = sum(a * np.cos(2 * np.pi * fi * t + p) for a, fi, p in zip(amp, f[sel], ph
 print('wave comps', sel.sum(), 'rms err', np.sqrt(np.mean((rec - eta) ** 2)).round(4), 'Hs(4 sigma)', (4 * eta.std()).round(2))
 # ---- channels
 ch = {
- 'wind': d.Wind1VelX, 'windRot': d.RtVAvgxh, 'windV': d.Wind1VelY, 'windW': d.Wind1VelZ, 'azimuth': d.Azimuth, 'rotSpeed': d.RotSpeed,
+ 'wind': np.hypot(d.Wind1VelX, d.Wind1VelY), 'windDir': np.degrees(np.arctan2(d.Wind1VelY, d.Wind1VelX)), 'windRot': d.RtVAvgxh, 'windV': d.Wind1VelY, 'windW': d.Wind1VelZ, 'azimuth': d.Azimuth, 'rotSpeed': d.RotSpeed,
  'pitch1': d.BldPitch1, 'pitch2': d.BldPitch2, 'pitch3': d.BldPitch3, 'yaw': d.NacYaw,
  'power': d.GenPwr / 1000, 'thrust': d.RotThrust / 1000, 'genTq': d.GenTq / 1000,
  'rootMy1': d.RootMyb1 / 1000, 'rootMx1': d.RootMxb1 / 1000, 'twrBsMy': d.TwrBsMyt / 1000, 'cp': d.RtFldCp, 'tsr': d.RtTSR,
@@ -47,7 +47,7 @@ ch = {
 }
 for k in range(3):
     for j in range(3): ch[f'b{k+1}m{j+1}'] = coef[k][:, j]
-names = list(ch); X = np.array([np.asarray(ch[c], float) for c in names])
+names = list(ch); X = np.nan_to_num(np.array([np.asarray(ch[c], float) for c in names]), nan=0.0, posinf=0.0, neginf=0.0)  # Cp, TSR undefined when parked
 lo = X.min(1); hi = X.max(1); span = np.where(hi > lo, hi - lo, 1.0)
 Q = np.round((X - lo[:, None]) / span[:, None] * 65535 - 32768).clip(-32768, 32767).astype('<i2')
 Q.T.copy().tofile(fbin)                                       # frame-major: n x nch int16
@@ -56,7 +56,7 @@ print('max quantisation error', {c: float(e) for c, e in zip(names, np.abs(rq - 
 stats = {c: {'mean': float(X[i].mean()), 'std': float(X[i].std()), 'min': float(lo[i]), 'max': float(hi[i])} for i, c in enumerate(names)}
 r = (np.arange(NB) + 0.5) / NB * (120.97 - 3.97)              # ElastoDyn node positions along the undeflected pitch axis
 summary = {'tip_flap_max_m': float(max(d[f'TipDxb{k}'].max() for k in (1, 2, 3))), 'tip_clearance_min_m': float(ch['clearance'].min()),
-           'hs_m': float(4 * eta.std()), 'ti': float(d.Wind1VelX.std() / d.Wind1VelX.mean())}
+           'hs_m': float(4 * eta.std()), 'ti': float(d.Wind1VelX.std() / d.Wind1VelX.mean())}  # longitudinal TI at hub
 meta = {'summary': summary, 'n': n, 'dt': round(float(dt), 6), 'channels': names, 'lo': lo.tolist(), 'span': span.tolist(), 'stats': stats,
         'blade_r': r.round(4).tolist(), 'blade_basis': basis.round(7).tolist(),
         'tower_modes': {m: v.tolist() for m, v in modes.items()}, 'tower_base': 15.0, 'tower_top': 144.386,

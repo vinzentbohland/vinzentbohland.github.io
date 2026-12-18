@@ -22,3 +22,6 @@ for c in $CASES; do IFS=: read U HS TP P0 W0 <<<"$c"; ID=$(printf 'U%02d' "$U");
 done
 python "$TOOLS/of_summary.py" "$RWT/Documentation/IEA-15-240-RWT_tabular.xlsx" "$OUT/summary.json" \
   $(for c in $CASES; do IFS=: read U HS TP P0 W0 <<<"$c"; ID=$(printf 'U%02d' "$U"); echo -n "$ID=$WORK/$ID/IEA-15-240-RWT-Monopile/$ID.outb "; done)
+# Campbell diagram (blade modes; tower frequencies from free decay) and IEC events: see of_setup_lin.py, of_campbell.py
+# and of_setup_event.py (ecd = DLC 1.4, grid = DLC 2.1, park = DLC 6.1 with turbsim_ewm50.inp). Extract windows:
+# ECD 20-100 s, GRID 20-150 s, PARK 60-660 s; then of_summary.py ... campbell=<campbell.json> and sim_table.py.

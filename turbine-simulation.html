@@ -12,7 +12,7 @@
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="styles.css">
-    <script type="module" src="turbine/sim/viewer.min.js?v=3"></script>
+    <script type="module" src="turbine/sim/viewer.min.js?v=4"></script>
 </head>
 <body>
 <header class="hero">
@@ -31,13 +31,20 @@
             <button type="button" data-case="U18" aria-pressed="false">18 m/s</button>
             <button type="button" data-case="U24" aria-pressed="false">24 m/s</button>
         </div>
+        <span id="sim-events-label">Events</span>
+        <div class="sim-cases" role="group" aria-labelledby="sim-events-label">
+            <button type="button" data-case="E_ECD" aria-pressed="false" data-note="Extreme gust with a change of direction. At 20 s the wind starts to rise from 12.6 to 27.6 m/s and at the same time turns by 57° within 10 s. The rotor speeds up to 9.3 rpm, power briefly reaches 18.5 MW, and the controller pitches the blades to catch it. The turbine does not yaw after the wind here, so it ends up running at a large misalignment.">Gust</button>
+            <button type="button" data-case="E_GRID" aria-pressed="false" data-note="Grid loss at 12 m/s. At 40 s the generator is disconnected, so nothing brakes the rotor any more. It overspeeds to 9.3 rpm while the blades turn to feather at 2° per second, then slows down and comes almost to rest about 35 s after the fault. Watch the tower rock back as the thrust drops.">Grid loss</button>
+            <button type="button" data-case="E_PARK" aria-pressed="false" data-note="Fifty-year storm, turbine parked. Ten-minute mean wind 50 m/s at hub height with gusts to 68 m/s, waves with a significant height of 11 m. The blades are feathered and the rotor idles freely, so it carries only a fraction of the operating loads.">Storm, parked</button>
+        </div>
     </div>
 </div>
 
 <main class="wrap">
     <section id="sim">
         <h2>Watch it run</h2>
-        <p>This is ten minutes of the turbine in gusty wind and waves, computed beforehand by a wind turbine simulation code and replayed here. Everything that moves, from the spinning rotor and the turning blades to the bending of blades and tower and the waves, comes from that simulation.</p>
+        <p>Each replay is ten minutes of the turbine in gusty wind and waves at the chosen mean wind speed, or one of the events further down, computed beforehand by a wind turbine simulation code and replayed here. Everything that moves, from the spinning rotor and the turning blades to the bending of blades and tower and the waves, comes from that simulation.</p>
+        <p class="sim-note" id="sim-note" aria-live="polite" hidden></p>
         <div class="sim-stage">
             <canvas class="sim-canvas turbine-viewer" aria-label="Animated 3D model of the IEA 15 MW wind turbine, moved by the simulation results: rotor speed, blade pitch, blade and tower deflection, and waves"></canvas>
             <p class="sim-status" role="status">Loading simulation…</p>
@@ -110,19 +117,38 @@
         </details>
     </section>
 
+    <section id="events">
+        <h2>When things go wrong</h2>
+        <p>Turbines are not designed for average days. Their strength is checked against rare events that the IEC 61400-1 design standard defines precisely: sudden gusts, faults, and storms in which the turbine has shut down. Three of them can be replayed in the viewer above, with a note on what to watch for.</p>
+        <ul class="sim-events">
+            <li><button type="button" data-case="E_ECD" aria-pressed="false">Replay</button> <b>Extreme gust with direction change.</b> The wind jumps by 15 m/s and turns by 57° within ten seconds, the sort of front that passes with a squall line.</li>
+            <li><button type="button" data-case="E_GRID" aria-pressed="false">Replay</button> <b>Grid loss.</b> The electrical grid disappears at full power, the generator torque vanishes, and the rotor has to be stopped with the blades alone.</li>
+            <li><button type="button" data-case="E_PARK" aria-pressed="false">Replay</button> <b>Fifty-year storm, parked.</b> The strongest ten-minute wind expected once in fifty years, with the matching sea, while the turbine stands still with feathered blades.</li>
+        </ul>
+        <details>
+            <summary>Engineer details</summary>
+            <p><b>Gust</b>: IEC 61400-1 design load case (DLC) 1.4, extreme coherent gust with direction change (ECD) at rated wind speed plus 2 m/s, 12.6 m/s. Gust amplitude V<sub>cg</sub> = 15 m/s and direction change θ<sub>cg</sub> = 720°/V<sub>hub</sub> = 57.1°, both as 1 − cos ramps over T = 10 s, starting at 40 s of the simulation (20 s in the replay). Uniform wind with power-law shear exponent 0.14 and no turbulence, from an InflowWind uniform wind file; normal sea state for 12 m/s. Yaw is locked, as the standard assumes the yaw system cannot follow within 10 s.</p>
+            <p><b>Grid loss</b>: DLC 2.1 with loss of the electrical network, in the same turbulent 12 m/s wind and waves as the 12 m/s case. At 60 s of the simulation (40 s in the replay) ServoDyn disconnects the generator (<code>TimGenOf</code>) and starts a pitch manoeuvre to 90° at 2°/s on all blades (<code>TPitManS</code>, <code>PitManRat</code>); the ROSCO pitch command is overridden from then on. No mechanical brake is applied. A full DLC 2.1 analysis would vary the fault time, the wind seed and the pitch rate.</p>
+            <p><b>Storm</b>: DLC 6.1, parked with all blades at 90°, generator disconnected, rotor free to idle. Turbulent extreme wind model (EWM) with a 50-year ten-minute mean of 50 m/s at hub height (V<sub>ref</sub> for class I) and turbulence intensity 0.11 (TurbSim gave 10.3 % for this seed), power-law shear exponent 0.14 as in the other cases (the standard uses 0.11 for this wind model). Waves are the 50-year JONSWAP sea state H<sub>s</sub> = 11.3 m, T<sub>p</sub> = 18.5 s from table 6-2 of the turbine's definition report. The standard also asks for yaw misalignments of ±8° and several seeds; here only one seed and zero misalignment are run. At this wave steepness in 30 m of water, linear wave theory is a rough approximation and the largest waves would in reality break.</p>
+        </details>
+    </section>
+
     <section>
         <h2>About the simulations</h2>
         <div class="table-wrap">
         <table class="sim-table">
             <thead><tr><th>Case</th><th>Mean wind at hub</th><th>Turbulence intensity</th><th>Waves (JONSWAP)</th><th>Mean power</th><th>Max. flapwise tip deflection</th></tr></thead>
             <tbody id="sim-table-body">
-                <tr><td>8 m/s</td><td>8.2 m/s</td><td>22.8 %</td><td>H<sub>s</sub> 1.32 m, T<sub>p</sub> 8.0 s</td><td>7.3 MW</td><td>17.8 m</td></tr>
-                <tr><td>12 m/s</td><td>12.1 m/s</td><td>16.6 %</td><td>H<sub>s</sub> 1.84 m, T<sub>p</sub> 7.4 s</td><td>14.6 MW</td><td>20.0 m</td></tr>
-                <tr><td>18 m/s</td><td>17.9 m/s</td><td>13.7 %</td><td>H<sub>s</sub> 3.06 m, T<sub>p</sub> 8.0 s</td><td>15.0 MW</td><td>12.3 m</td></tr>
-                <tr><td>24 m/s</td><td>24.4 m/s</td><td>14.1 %</td><td>H<sub>s</sub> 4.52 m, T<sub>p</sub> 9.5 s</td><td>14.9 MW</td><td>9.1 m</td></tr>            </tbody>
+                <tr><td>8 m/s</td><td>8.3 m/s</td><td>22.8 %</td><td>H<sub>s</sub> 1.32 m, T<sub>p</sub> 8.0 s</td><td>7.3 MW</td><td>17.8 m</td></tr>
+                <tr><td>12 m/s</td><td>12.2 m/s</td><td>16.6 %</td><td>H<sub>s</sub> 1.84 m, T<sub>p</sub> 7.4 s</td><td>14.6 MW</td><td>20.0 m</td></tr>
+                <tr><td>18 m/s</td><td>18.0 m/s</td><td>13.7 %</td><td>H<sub>s</sub> 3.06 m, T<sub>p</sub> 8.0 s</td><td>15.0 MW</td><td>12.3 m</td></tr>
+                <tr><td>24 m/s</td><td>24.5 m/s</td><td>14.1 %</td><td>H<sub>s</sub> 4.52 m, T<sub>p</sub> 9.5 s</td><td>14.9 MW</td><td>9.1 m</td></tr>
+                <tr><td>Gust (DLC 1.4), 80 s</td><td>22.9 m/s</td><td>–</td><td>H<sub>s</sub> 1.84 m, T<sub>p</sub> 7.4 s</td><td>15.1 MW</td><td>12.9 m</td></tr>
+                <tr><td>Grid loss (DLC 2.1), 130 s</td><td>10.1 m/s</td><td>14.8 %</td><td>H<sub>s</sub> 1.84 m, T<sub>p</sub> 7.4 s</td><td>4.6 MW</td><td>17.9 m</td></tr>
+                <tr><td>Storm, parked (DLC 6.1), 600 s</td><td>50.3 m/s</td><td>10.4 %</td><td>H<sub>s</sub> 11.31 m, T<sub>p</sub> 18.5 s</td><td>0.0 MW</td><td>8.5 m</td></tr>            </tbody>
         </table>
         </div>
-        <p class="meta">Common settings: IEC 61400-1 normal turbulence model, class B (reference turbulence intensity 0.14), Kaimal spectra, power-law shear exponent 0.14, generated with TurbSim on a 19 × 19 grid over 270 m × 270 m (15 m spacing), one seed per wind speed. Wind and waves both come from the same direction, along the rotor axis, without yaw misalignment. Significant wave heights and peak periods follow the wind-wave relation in table 6-2 of the turbine's definition report. Water depth 30 m. OpenFAST 4.2.1 with the ROSCO 2.10 controller; time step 0.005 s, 660 s simulated, the first 60 s discarded as start-up transient; results stored at 10 Hz.</p>
+        <p class="meta">Common settings: IEC 61400-1 normal turbulence model, class B (reference turbulence intensity 0.14), Kaimal spectra, power-law shear exponent 0.14, generated with TurbSim on a 19 × 19 grid over 270 m × 270 m (15 m spacing), one seed per wind speed. Wind and waves both come from the same direction, along the rotor axis, without yaw misalignment. Significant wave heights and peak periods follow the wind-wave relation in table 6-2 of the turbine's definition report. Water depth 30 m. OpenFAST 4.2.1 with the ROSCO 2.10 controller; time step 0.005 s, 660 s simulated, the first 60 s discarded as start-up transient; results stored at 10 Hz. The event cases are shorter: the gust case simulates 100 s and the grid-loss case 150 s, of which the first 20 s are discarded; the storm case runs like the others. Event details are under <a href="#events">When things go wrong</a>.</p>
         <h3>What is simplified</h3>
         <ul>
             <li>The blades and tower deform exactly as OpenFAST's structural model (ElastoDyn) computes them: two flapwise and one edgewise mode per blade, two fore-aft and two side-to-side modes for the tower. That model is itself a reduced one; torsion of the blades is not modelled.</li>
