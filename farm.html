@@ -22,7 +22,7 @@
     <meta property="og:image:alt" content="Vinzent Bohland, PhD student in wind energy at DTU">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css">
-    <script type="module" src="farm/farm.js?v=1"></script>
+    <script type="module" src="farm/farm.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -120,10 +120,10 @@
                 <p class="meta"><span class="key key-gain"></span>more power <span class="key key-loss"></span>less power than with no yaw (full colour at ±8 %). ✕ marks the best angles found by FLORIS.</p>
             </figure>
         </div>
-        <p>FLORIS finds the best angles at <span id="row-opt">–</span> for the first two turbines, which raises the row's output by <span id="row-opt-gain">–</span> in this wind. In the real farm the gain is much smaller, because only a few wind directions line turbines up this neatly, and above rated wind speed every turbine already makes its 15 MW. Optimising the yaw of all 74 turbines for every direction and wind speed from 4 to 11 m/s adds <b id="aep-steer">–</b> to the energy the farm makes in a year.</p>
+        <p>FLORIS finds the best angles at <span id="row-opt">–</span> for the first two turbines, which raises the row's output by <span id="row-opt-gain">–</span> in this wind. In the real farm the gain is much smaller, because only a few wind directions line turbines up this neatly, and above rated wind speed every turbine already makes its 15 MW. Optimising the yaw of all 74 turbines for every direction and wind speed from 4 to 11 m/s adds <b id="aep-steer">–</b> to the energy the farm makes in a year. The chart shows where that comes from: big gains, up to about a fifth of the farm's power, in the few directions where the wind blows straight along the rows, and almost nothing in between.</p>
         <figure class="farm-fig wide">
             <figcaption>Gain from wake steering across the whole farm</figcaption>
-            <canvas id="steer-chart" class="farm-chart" role="img" aria-label="Farm power gain from optimised wake steering against wind direction, for 5, 7 and 9 metres per second. Gains of a few percent appear only at the directions along the turbine rows."></canvas>
+            <canvas id="steer-chart" class="farm-chart" role="img" aria-label="Farm power gain from optimised wake steering against wind direction, for 5, 7 and 9 metres per second. Large gains, up to about 20 % at 9 m/s, appear only in the few directions where the wind blows along the turbine rows."></canvas>
             <p class="meta"><span class="key key-1"></span>5 m/s <span class="key key-2"></span>7 m/s <span class="key key-3"></span>9 m/s. Hover for values.</p>
         </figure>
         <details>
