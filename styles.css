@@ -39,3 +39,9 @@ dd { margin: 0; }
 .links { list-style: none; padding: 0; display: flex; gap: 1.5rem; flex-wrap: wrap; }
 footer { padding: 2rem 1.25rem 3rem; font-size: .9rem; }
 footer a { color: var(--muted); }
+.hero { padding-bottom: 2.5rem; }
+.lead { font-size: 1.15rem; margin: 0; }
+.timeline { list-style: none; padding: 0; }
+.timeline li { margin: .6rem 0; padding-left: 6.5rem; position: relative; }
+.timeline span { position: absolute; left: 0; color: var(--muted); font-size: .95rem; }
+@media (max-width: 560px) { .timeline li { padding-left: 0; } .timeline span { position: static; display: block; } }
