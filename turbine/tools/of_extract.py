@@ -35,7 +35,7 @@ rec = sum(a * np.cos(2 * np.pi * fi * t + p) for a, fi, p in zip(amp, f[sel], ph
 print('wave comps', sel.sum(), 'rms err', np.sqrt(np.mean((rec - eta) ** 2)).round(4), 'Hs(4 sigma)', (4 * eta.std()).round(2))
 # ---- channels
 ch = {
- 'wind': d.Wind1VelX, 'windV': d.Wind1VelY, 'windW': d.Wind1VelZ, 'azimuth': d.Azimuth, 'rotSpeed': d.RotSpeed,
+ 'wind': d.Wind1VelX, 'windRot': d.RtVAvgxh, 'windV': d.Wind1VelY, 'windW': d.Wind1VelZ, 'azimuth': d.Azimuth, 'rotSpeed': d.RotSpeed,
  'pitch1': d.BldPitch1, 'pitch2': d.BldPitch2, 'pitch3': d.BldPitch3, 'yaw': d.NacYaw,
  'power': d.GenPwr / 1000, 'thrust': d.RotThrust / 1000, 'genTq': d.GenTq / 1000,
  'rootMy1': d.RootMyb1 / 1000, 'rootMx1': d.RootMxb1 / 1000, 'twrBsMy': d.TwrBsMyt / 1000, 'cp': d.RtFldCp, 'tsr': d.RtTSR,

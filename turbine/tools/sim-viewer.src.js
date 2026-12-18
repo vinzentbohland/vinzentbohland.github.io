@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { initAnalysis, drawAnalysis } from './sim-analysis.src.js';
 
 const BASE = 'turbine/sim/';
 const DEG = Math.PI / 180;
@@ -112,13 +113,13 @@ function setWaves() {
 
 async function loadCase(id) {
   caseId = id; ui.status.textContent = 'Loading simulation…'; ui.status.hidden = false;
-  const [m, buf] = await Promise.all([fetch(`${BASE}${id}.json?v=1`).then(r => r.json()), fetch(`${BASE}${id}.bin?v=1`).then(r => r.arrayBuffer())]);
+  const [m, buf] = await Promise.all([fetch(`${BASE}${id}.json?v=2`).then(r => r.json()), fetch(`${BASE}${id}.bin?v=2`).then(r => r.arrayBuffer())]);
   if (id !== caseId) return;
   meta = m; data = new Int16Array(buf); idx = Object.fromEntries(meta.channels.map((c, i) => [c, i]));
   if (!blades.length) buildRig();
   setWaves(); ui.time.max = (meta.n - 1) * meta.dt; t = Math.min(t, +ui.time.max);
   for (const b of ui.cases.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.case === id));
-  buildCharts(); ui.status.hidden = true;
+  buildCharts(); drawAnalysis(); ui.status.hidden = true;
 }
 
 // value of channel c at time t (linear interpolation between 10 Hz samples; azimuth unwrapped)
@@ -231,7 +232,7 @@ function frame(now) {
   if (meta && blades.length) {
     if (playing) { t += dt * speed; if (t > +ui.time.max) t = 0; }
     pose(); ui.time.value = t; ui.clock.textContent = `${t.toFixed(1)} s`;
-    if (now - lastChart > 100) { drawCharts(false); lastChart = now; }
+    if (now - lastChart > 100) { drawCharts(false); drawAnalysis(); lastChart = now; }
   }
   resize(); controls.update(); renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -242,8 +243,9 @@ ui.time.addEventListener('input', () => { t = +ui.time.value; });
 ui.speed.addEventListener('change', () => { speed = +ui.speed.value; });
 ui.scale.addEventListener('change', () => { scale = +ui.scale.value; });
 ui.cases.addEventListener('click', e => { const b = e.target.closest('button[data-case]'); if (b) loadCase(b.dataset.case); });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => meta && drawCharts(true));
-addEventListener('resize', () => meta && drawCharts(true));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (meta) { drawCharts(true); drawAnalysis(); } });
+addEventListener('resize', () => { if (meta) { drawCharts(true); drawAnalysis(); } });
+initAnalysis(BASE, () => ({ caseId, t, val, ready: !!meta && idx.windRot !== undefined })).then(() => meta && drawAnalysis());
 
 setPlaying(playing);
 loadParts().then(() => loadCase(ui.cases.querySelector('button[aria-pressed="true"]')?.dataset.case || ui.cases.querySelector('button').dataset.case))
