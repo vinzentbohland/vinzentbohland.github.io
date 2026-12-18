@@ -25,15 +25,28 @@
     <script type="module" src="turbine/model-viewer.min.js"></script>
 </head>
 <body>
-<header class="hero">
-    <div class="wrap">
-        <h1>A 15 MW wind turbine in 3D</h1>
-        <p class="tagline"><a href="/">Vinzent Bohland</a></p>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+    <div class="site-head-in">
+        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28"><span>Vinzent Bohland</span></a>
+        <nav class="site-nav" aria-label="Main">
+            <a href="/turbine.html" aria-current="page">3D model</a>
+            <a href="/turbine-simulation.html">Simulation</a>
+        </nav>
     </div>
 </header>
 
-<main class="wrap">
+<header class="hero hero-sm">
+    <div class="wrap">
+        <p class="eyebrow">Wind turbine · 3D model</p>
+        <h1>A 15 MW offshore wind turbine in 3D</h1>
+        <p class="lead">The IEA Wind 15-MW reference turbine, an openly published design used across wind energy research, built from its official geometry.</p>
+    </div>
+</header>
+
+<main id="main" class="flow">
     <section>
+        <div class="wide">
         <model-viewer class="turbine-viewer"
             src="turbine/iea-15-240-rwt.glb?v=5"
             alt="3D model of the IEA Wind 15-MW reference wind turbine on a monopile: tower, nacelle and three blades"
@@ -41,14 +54,18 @@
             interaction-prompt="none" shadow-intensity="0.6" exposure="1.0" tone-mapping="neutral" environment-image="legacy"
             camera-orbit="40deg 82deg auto" loading="eager">
         </model-viewer>
-        <p class="meta">Drag to rotate, scroll or pinch to zoom.</p>
+        </div>
+        <p class="meta viewer-hint">Drag to rotate, scroll or pinch to zoom. When left alone, the model turns slowly.</p>
     </section>
 
     <section>
         <h2>What you're looking at</h2>
-        <p>This is the IEA Wind 15-MW offshore reference wind turbine, an openly published turbine design that researchers use as a common baseline for simulations and studies. It has a rotor diameter of 240 m and a hub height of 150 m, and stands on a 10 m monopile in 30 m of water.</p>
+        <p>This is the IEA Wind 15-MW offshore reference wind turbine, an openly published turbine design that researchers use as a common baseline for simulations and studies. Its rotor is 240 m across, the hub sits 150 m above the sea, and it stands on a monopile foundation 10 m in diameter in 30 m of water.</p>
         <p>The rotor and tower are built directly from the turbine's official geometry definition: the real airfoil shapes, chord, twist and the 4 m blade prebend, the 6° shaft tilt and 4° precone, and the tower and monopile diameters. The spinner and nacelle are simplified, because the reference design does not define their outer shape; the generator disc uses its specified size. The model shows the outer shape only, without internal structure.</p>
-        <p>To see it operate, watch it <a href="turbine-simulation.html">run through OpenFAST simulations in turbulent wind and waves</a>.</p>
+        <div class="callout">
+            <p><b>See it in action.</b> Watch the same turbine run through OpenFAST simulations in turbulent wind and waves.</p>
+            <a class="btn btn-outline" href="turbine-simulation.html">Open simulation →</a>
+        </div>
     </section>
 
     <section>
@@ -57,8 +74,11 @@
     </section>
 </main>
 
-<footer class="wrap">
-    <a href="/">Home</a> · <a href="/turbine.html">3D Model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/privacy.html">Privacy</a>
+<footer class="site-foot">
+    <div class="wrap">
+        <nav aria-label="Footer"><a href="/">Home</a> · <a href="/turbine.html">3D Model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/privacy.html">Privacy</a></nav>
+        <p>No cookies, no tracking.</p>
+    </div>
 </footer>
 </body>
 </html>
