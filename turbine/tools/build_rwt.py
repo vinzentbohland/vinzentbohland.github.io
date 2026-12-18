@@ -49,6 +49,7 @@ for k in range(len(s)):
     rot = a*np.cos(th) + t*np.sin(th)
     flap = -a*np.sin(th) + t*np.cos(th)                         # + downwind (LE turns upwind with twist)
     loops.append(np.c_[xb[k] + flap, rot, np.full_like(rot, zb[k])])
+loops.insert(0, loops[0] + [0, 0, -1.0])                     # root sleeve 1 m into the hub
 loops = np.array(loops); nL, nP, _ = loops.shape
 V = loops.reshape(-1, 3); F = []
 for k in range(nL - 1):
@@ -56,11 +57,11 @@ for k in range(nL - 1):
         a, b = k*nP + i, k*nP + (i+1) % nP
         c, e = a + nP, b + nP
         F += [[a, b, e], [a, e, c]]
-tip = len(V); V = np.vstack([V, loops[-1].mean(0)]); F += [[(nL-1)*nP + (i+1) % nP, (nL-1)*nP + i, tip] for i in range(nP)]
-root = len(V); V = np.vstack([V, loops[0].mean(0)]); F += [[i, (i+1) % nP, root] for i in range(nP)]
+tip = len(V); V = np.vstack([V, loops[-1].mean(0)]); F += [[(nL-1)*nP + i, (nL-1)*nP + (i+1) % nP, tip] for i in range(nP)]
+root = len(V); V = np.vstack([V, loops[0].mean(0)]); F += [[(i+1) % nP, i, root] for i in range(nP)]
 blade = trimesh.Trimesh(V, F, process=True)
 if blade.volume < 0: blade.invert()                            # outward-facing normals (else back-face culling hides the outer skin)
-assert blade.is_watertight and blade.volume > 0
+assert blade.is_watertight and blade.is_winding_consistent and blade.volume > 0
 
 # ---------- assemble rotor ----------
 hubD = C['hub']['diameter']; cone = np.radians(C['hub']['cone_angle'])
@@ -80,20 +81,20 @@ for ib in range(3):
     M = T(hub_c) @ R(-tilt, [0, 1, 0]) @ M                     # shaft nose up
     parts.append(blade.copy().apply_transform(M))
 # hub / spinner: ellipsoidal nose on a short cylinder, along the tilted shaft
-sp = trimesh.creation.capsule(height=hubD*0.35, radius=hubD/2, count=[48, 24])
+sp = trimesh.creation.capsule(height=hubD*0.35, radius=hubD/2, count=[128, 64])
 sp.apply_transform(R(np.pi/2, [0, 1, 0])); sp.apply_scale([1.0, 1, 1])
 parts.append(sp.apply_transform(T(hub_c) @ R(-tilt, [0, 1, 0]) @ T([0.5, 0, 0])))
 # direct-drive generator (radius/length from the ontology) + schematic nacelle housing
 g = C['drivetrain']['generator']
-gen = trimesh.creation.cylinder(radius=g['radius'], height=g['length'], sections=72)
+gen = trimesh.creation.cylinder(radius=g['radius'], height=g['length'], sections=128)
 gen.apply_transform(R(np.pi/2, [0, 1, 0]))
 parts.append(gen.apply_transform(T(hub_c) @ R(-tilt, [0, 1, 0]) @ T([-hubD/2 - g['length']/2 - 0.6, 0, 0])))
-nac = trimesh.creation.box(extents=[11.0, 6.0, 6.0])
-parts.append(nac.apply_transform(T([0.5, 0, tower_top + 3.0]) @ R(-tilt, [0, 1, 0])))
+nac = trimesh.creation.box(extents=[11.0, 7.5, 6.5])
+parts.append(nac.apply_transform(T([0.5, 0, tower_top + 2.4]) @ R(-tilt, [0, 1, 0])))   # sits 0.6 m over the tower top so the tilt leaves no gap
 # tower + monopile from outer diameters (cones between stations), down to the seabed
 def column(z, dia):
     pts = [[0, z[0]]] + [[di/2, zi] for zi, di in zip(z, dia)] + [[0, z[-1]]]
-    return trimesh.creation.revolve(np.array(pts), sections=72)
+    return trimesh.creation.revolve(np.array(pts), sections=128)
 tw = C['tower']; mp = C['monopile']
 parts.append(column(tw['reference_axis']['z']['values'], tw['outer_shape']['outer_diameter']['values']))
 zm = np.array(mp['reference_axis']['z']['values']); dm = np.array(mp['outer_shape']['outer_diameter']['values'])
@@ -102,8 +103,11 @@ keep = zm >= -water_depth
 parts.append(column(np.r_[-water_depth, zm[keep]], np.r_[dm[keep][0], dm[keep]]))
 
 for p_ in parts:
-    if p_.is_watertight and p_.volume < 0: p_.invert()
+    if p_.volume < 0: p_.invert()
+    assert p_.is_watertight and p_.is_winding_consistent and p_.volume > 0
 print('part volumes', [round(p_.volume) for p_ in parts])
+# split vertices at sharp edges (>35 deg) so boxes, caps and the blade trailing edge shade crisply
+parts = [trimesh.graph.smooth_shade(p_, angle=np.radians(35)) for p_ in parts]
 mesh = trimesh.util.concatenate(parts)
 print("blade faces", len(blade.faces), "total faces", len(mesh.faces))
 tips = [p.vertices[np.argmax(np.linalg.norm(p.vertices - hub_c, axis=1))] for p in parts[:3]]
