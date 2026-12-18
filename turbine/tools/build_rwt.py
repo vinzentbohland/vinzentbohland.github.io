@@ -1,5 +1,7 @@
 """Build a glTF of the IEA-15-240-RWT (monopile) from its windIO ontology file.
-Usage: python build_rwt.py IEA-15-240-RWT.yaml out.glb
+Usage: python build_rwt.py IEA-15-240-RWT.yaml turbine_only.glb [site_model.glb]
+The optional third file adds the translucent sea surface; that is the file served on the site.
+Also writes turbine_only_zup.stl (Z-up, metres) for checks.
 Frame (before export): x = upwind (shaft direction), z = up, origin at tower axis / mean sea level."""
 import sys, yaml, numpy as np, trimesh
 from scipy.interpolate import PchipInterpolator as P
@@ -96,11 +98,12 @@ def column(z, dia):
     pts = [[0, z[0]]] + [[di/2, zi] for zi, di in zip(z, dia)] + [[0, z[-1]]]
     return trimesh.creation.revolve(np.array(pts), sections=128)
 tw = C['tower']; mp = C['monopile']
-parts.append(column(tw['reference_axis']['z']['values'], tw['outer_shape']['outer_diameter']['values']))
+water_depth = 30.0                                              # IEA 15 MW monopile site (Gaertner et al. 2020)
 zm = np.array(mp['reference_axis']['z']['values']); dm = np.array(mp['outer_shape']['outer_diameter']['values'])
-water_depth = 30.0
-keep = zm >= -water_depth
-parts.append(column(np.r_[-water_depth, zm[keep]], np.r_[dm[keep][0], dm[keep]]))
+keep = (zm >= -water_depth) & (zm < tw['reference_axis']['z']['values'][0])
+zc = np.r_[-water_depth, zm[keep], tw['reference_axis']['z']['values']]
+dc = np.r_[dm[keep][0], dm[keep], tw['outer_shape']['outer_diameter']['values']]
+parts.append(column(zc, dc))                                    # monopile (seabed to 15 m) + tower as one closed surface
 
 for p_ in parts:
     if p_.volume < 0: p_.invert()
