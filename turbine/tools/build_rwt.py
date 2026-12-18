@@ -57,7 +57,10 @@ for k in range(nL - 1):
         c, e = a + nP, b + nP
         F += [[a, b, e], [a, e, c]]
 tip = len(V); V = np.vstack([V, loops[-1].mean(0)]); F += [[(nL-1)*nP + (i+1) % nP, (nL-1)*nP + i, tip] for i in range(nP)]
-blade = trimesh.Trimesh(V, F, process=True); blade.fix_normals()
+root = len(V); V = np.vstack([V, loops[0].mean(0)]); F += [[i, (i+1) % nP, root] for i in range(nP)]
+blade = trimesh.Trimesh(V, F, process=True)
+if blade.volume < 0: blade.invert()                            # outward-facing normals (else back-face culling hides the outer skin)
+assert blade.is_watertight and blade.volume > 0
 
 # ---------- assemble rotor ----------
 hubD = C['hub']['diameter']; cone = np.radians(C['hub']['cone_angle'])
@@ -98,6 +101,9 @@ water_depth = 30.0
 keep = zm >= -water_depth
 parts.append(column(np.r_[-water_depth, zm[keep]], np.r_[dm[keep][0], dm[keep]]))
 
+for p_ in parts:
+    if p_.is_watertight and p_.volume < 0: p_.invert()
+print('part volumes', [round(p_.volume) for p_ in parts])
 mesh = trimesh.util.concatenate(parts)
 print("blade faces", len(blade.faces), "total faces", len(mesh.faces))
 tips = [p.vertices[np.argmax(np.linalg.norm(p.vertices - hub_c, axis=1))] for p in parts[:3]]
