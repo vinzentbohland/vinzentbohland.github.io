@@ -11,6 +11,16 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="canonical" href="https://vinzentbohland.github.io/turbine.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vinzentbohland.github.io/turbine.html">
+    <meta property="og:title" content="A 15 MW wind turbine in 3D">
+    <meta property="og:description" content="Interactive 3D model of the IEA Wind 15-MW offshore reference wind turbine, built from its official geometry.">
+    <meta property="og:image" content="https://vinzentbohland.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Vinzent Bohland, PhD student in wind energy at DTU">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="turbine/model-viewer.min.js"></script>
 </head>
@@ -25,7 +35,7 @@
 <main class="wrap">
     <section>
         <model-viewer class="turbine-viewer"
-            src="turbine/iea-15-240-rwt.glb?v=4"
+            src="turbine/iea-15-240-rwt.glb?v=5"
             alt="3D model of the IEA Wind 15-MW reference wind turbine on a monopile: tower, nacelle and three blades"
             camera-controls auto-rotate rotation-per-second="12deg"
             interaction-prompt="none" shadow-intensity="0.6" exposure="1.0" tone-mapping="neutral" environment-image="legacy"
@@ -42,7 +52,7 @@
 
     <section>
         <h2>Credits</h2>
-        <p class="meta">Geometry: <a href="https://github.com/IEAWindTask37/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a> by IEA Wind TCP Task 37, NREL and DTU, meshed from its windIO geometry file (<code>WT_Ontology/IEA-15-240-RWT.yaml</code>) with <a href="turbine/tools/build_rwt.py">this script</a>. Licensed under the <a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>. Gaertner et al. (2020), <a href="https://www.nrel.gov/docs/fy20osti/75698.pdf">Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</a>, NREL/TP-5000-75698. Viewer: <a href="https://modelviewer.dev/">&lt;model-viewer&gt;</a> (<a href="turbine/LICENSE-model-viewer.txt">Apache License 2.0</a>), hosted on this site.</p>
+        <p class="meta">Geometry: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a>, developed within IEA Wind TCP Task 37 by NREL, DTU and the University of Maine, meshed from its windIO geometry file (<code>WT_Ontology/IEA-15-240-RWT.yaml</code>) with <a href="turbine/tools/build_rwt.py">this script</a>. Licensed under the <a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>. Gaertner et al. (2020), <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</a>, NREL/TP-5000-75698. Viewer: <a href="https://modelviewer.dev/">&lt;model-viewer&gt;</a> (<a href="turbine/LICENSE-model-viewer.txt">Apache License 2.0</a>), hosted on this site.</p>
     </section>
 </main>
 
