@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wakes in a 15 MW offshore wind farm | Vinzent Bohland</title>
+    <meta name="description" content="How wind turbines in an offshore wind farm take wind from each other: interactive FLORIS wake maps, wake steering by yaw misalignment, and annual energy production from a wind rose, for 74 IEA 15 MW turbines.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#1d2733" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d1116" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="canonical" href="https://vinzentbohland.github.io/farm.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vinzentbohland.github.io/farm.html">
+    <meta property="og:title" content="What happens when wind turbines stand in each other's wind?">
+    <meta property="og:description" content="Interactive wake maps, wake steering and annual energy of a 74-turbine offshore wind farm with IEA 15 MW turbines, computed with FLORIS.">
+    <meta property="og:image" content="https://vinzentbohland.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Vinzent Bohland, PhD student in wind energy at DTU">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="farm/farm.js?v=2"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+    <div class="site-head-in">
+        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28"><span>Vinzent Bohland</span></a>
+        <nav class="site-nav" aria-label="Main">
+            <a href="/turbine.html">3D model</a>
+            <a href="/turbine-simulation.html">Simulation</a>
+            <a href="/farm.html" aria-current="page">Farm</a>
+        </nav>
+    </div>
+</header>
+
+<header class="hero hero-sm">
+    <div class="wrap">
+        <p class="eyebrow">Wind farm · FLORIS wake model</p>
+        <h1>What happens when turbines stand in each other's wind?</h1>
+        <p class="lead">A turbine that takes energy out of the wind leaves a trail of slower, more turbulent air behind it, its wake. In a wind farm, most turbines stand in someone's wake for at least some wind directions. This page follows 74 IEA 15 MW turbines on a real North Sea site through their wakes, a trick to steer them, and a full year of wind.</p>
+        <ul class="toc" aria-label="On this page">
+            <li><a href="#wakes">Wake map</a></li>
+            <li><a href="#steering">Wake steering</a></li>
+            <li><a href="#energy">Energy per year</a></li>
+            <li><a href="#method">Method</a></li>
+        </ul>
+    </div>
+</header>
+
+<main id="main" class="flow">
+    <section id="wakes">
+        <span class="eyebrow">Wake deficit · hub-height flow map</span>
+        <h2>How much wind do the front turbines take from the rest?</h2>
+        <p>The map shows the wind 150 m above the sea, at the height of the rotor centres, for a 1.1 GW wind farm on the Borssele site off the Dutch coast. The stronger the blue, the slower the wind. Each wake narrows at first, then widens and slowly fills up again with energy from the surrounding air, but at a spacing of about <span id="layout-spacing">7</span> rotor diameters the next turbine is reached long before that. Turn the wind and watch what happens when it blows straight along a row of turbines: the wakes stack up and the farm loses far more power than when the wind comes in between the rows.</p>
+        <div class="sim-controls wide farm-controls">
+            <label class="sim-range">Wind from <input type="range" id="map-dir" min="0" max="359" step="1" value="240"> <output id="map-dir-out">240° (WSW)</output></label>
+            <div class="sim-group"><span id="map-ws-label">Wind speed</span>
+                <div class="seg" id="map-ws" role="group" aria-labelledby="map-ws-label">
+                    <button type="button" data-ws="6" aria-pressed="false">6 m/s</button>
+                    <button type="button" data-ws="9" aria-pressed="true">9 m/s</button>
+                    <button type="button" data-ws="12" aria-pressed="false">12 m/s</button>
+                </div>
+            </div>
+            <label class="farm-check"><input type="checkbox" id="map-steer"> Wake steering on</label>
+            <span class="meta" id="map-steer-note" hidden>Steering is not used above rated wind speed.</span>
+        </div>
+        <div class="farm-mapgrid wide">
+            <div class="farm-mapbox">
+                <canvas id="farm-map" class="farm-map" role="img" aria-label="Map of the wind farm at hub height. Turbines are drawn as short lines across the wind; their wakes appear as blue streaks downwind that merge where turbines stand in a row."></canvas>
+                <p class="sim-status" data-status role="status">Loading wake model…</p>
+                <div class="farm-scale" aria-hidden="true"><span>Wind speed reduction</span><i class="farm-scale-bar"></i><span class="farm-scale-ticks"><b>0 %</b><b>45 %</b></span></div>
+            </div>
+            <div class="farm-side">
+                <ul class="stats">
+                    <li><b>Farm power</b><span id="farm-power">–</span></li>
+                    <li><b>Without wakes</b><span id="farm-free">–</span></li>
+                    <li><b>Farm efficiency</b><span id="farm-eff">–</span></li>
+                </ul>
+                <figure class="farm-fig">
+                    <figcaption>Farm efficiency by wind direction</figcaption>
+                    <canvas id="farm-eff-chart" class="farm-chart-sm" role="img" aria-label="Farm efficiency, the farm's power divided by the power without wakes, against wind direction. It dips sharply at the directions where the wind blows along the turbine rows."></canvas>
+                    <p class="meta">Click or drag in the chart to set the direction. <span class="key key-1"></span>without steering<span id="eff-key-steer" hidden> <span class="key key-2"></span>with wake steering (5° steps)</span></p>
+                </figure>
+            </div>
+        </div>
+        <p class="meta wide">Hover over a turbine for its power. Dashed line: site boundary. The turbine symbols are drawn 1.6 times larger than the rotor so that they stay visible.</p>
+        <details>
+            <summary>Technical details</summary>
+            <p>The flow is computed with NREL's engineering wake model <a href="https://github.com/NREL/floris">FLORIS</a> 4.7 in its default Gauss–Curl hybrid (GCH) configuration: each wake has a Gaussian velocity profile whose width grows linearly with distance, at a rate set by the local turbulence intensity (Bastankhah and Porté-Agel 2014, 2016; Niayifar and Porté-Agel 2016). Wakes are combined by summing the squares of their deficits, extra turbulence added by upstream turbines follows Crespo and Hernández (1996), and wake deflection follows the Gaussian model with the secondary steering and added recovery of King et al. (2021). Every number for the turbines (power, thrust coefficient, turbulence at the rotor) is FLORIS output; the map itself is drawn in your browser from those numbers with the same formulas FLORIS uses for its flow plots.</p>
+            <p>Inflow: uniform wind direction, the given hub-height wind speed, power-law shear with exponent 0.08, and the ambient turbulence intensity of the site for that wind speed (10.6 % at 6 m/s, 8.1 % at 9 m/s, 6.8 % at 12 m/s). Farm efficiency is the farm's power divided by 74 times the power of a turbine in undisturbed wind.</p>
+        </details>
+    </section>
+
+    <section id="steering">
+        <span class="eyebrow">Wake steering · yaw misalignment</span>
+        <h2>Can a turbine steer its wake out of the way?</h2>
+        <p>A turbine normally faces straight into the wind. If it is turned a little away, its rotor pushes the air sideways as well as backwards, and the wake bends away from the turbine behind it. The turned turbine loses some power, but the one behind gains more. Try it on a row of three turbines below: turn the first two with the sliders, or pick a pair of angles in the square chart.</p>
+        <div class="sim-controls wide farm-controls">
+            <label class="sim-range">Yaw T1 <input type="range" id="row-y1" min="-30" max="30" step="2.5" value="0"> <output id="row-y1-out">0.0°</output></label>
+            <label class="sim-range">Yaw T2 <input type="range" id="row-y2" min="-30" max="30" step="2.5" value="0"> <output id="row-y2-out">0.0°</output></label>
+            <button type="button" id="row-opt-btn">Best angles</button>
+            <button type="button" id="row-reset">Reset</button>
+        </div>
+        <div class="wide">
+            <canvas id="row-map" class="row-map" role="img" aria-label="Top view of three turbines in a row, 7 rotor diameters apart, with their wakes at 9 m/s. Turning a turbine bends its wake sideways."></canvas>
+        </div>
+        <div class="farm-rowgrid wide">
+            <figure class="farm-fig">
+                <figcaption><span>Power of each turbine</span><span class="fig-num">Row total <b id="row-total">–</b> · <b id="row-gain">–</b></span></figcaption>
+                <canvas id="row-bars" class="farm-chart" role="img" aria-label="Bar chart of the power of the three turbines, with dashed lines for their power when none of them is turned."></canvas>
+                <p class="meta">Bars: power at the chosen angles. Dashed lines: power when all three face the wind.</p>
+            </figure>
+            <figure class="farm-fig">
+                <figcaption>Row power for every pair of angles</figcaption>
+                <canvas id="row-heat" class="farm-chart" role="img" aria-label="Map of the row's total power change for yaw angles of the first and second turbine between minus 30 and plus 30 degrees. Moderate angles of the same sign give a gain, large angles a loss."></canvas>
+                <p class="meta"><span class="key key-gain"></span>more power <span class="key key-loss"></span>less power than with no yaw (full colour at ±8 %). ✕ marks the best angles found by FLORIS.</p>
+            </figure>
+        </div>
+        <p>FLORIS finds the best angles at <span id="row-opt">–</span> for the first two turbines, which raises the row's output by <span id="row-opt-gain">–</span> in this wind. In the real farm the gain is much smaller, because only a few wind directions line turbines up this neatly, and above rated wind speed every turbine already makes its 15 MW. Optimising the yaw of all 74 turbines for every direction and wind speed from 4 to 11 m/s adds <b id="aep-steer">–</b> to the energy the farm makes in a year. The chart shows where that comes from: big gains, up to about a fifth of the farm's power, in the few directions where the wind blows straight along the rows, and almost nothing in between.</p>
+        <figure class="farm-fig wide">
+            <figcaption>Gain from wake steering across the whole farm</figcaption>
+            <canvas id="steer-chart" class="farm-chart" role="img" aria-label="Farm power gain from optimised wake steering against wind direction, for 5, 7 and 9 metres per second. Large gains, up to about 20 % at 9 m/s, appear only in the few directions where the wind blows along the turbine rows."></canvas>
+            <p class="meta"><span class="key key-1"></span>5 m/s <span class="key key-2"></span>7 m/s <span class="key key-3"></span>9 m/s. Hover for values.</p>
+        </figure>
+        <details>
+            <summary>Technical details</summary>
+            <p>The row has three turbines 7 rotor diameters (1.7 km) apart, wind at 9 m/s straight along the row with 8.1 % turbulence intensity. The chart on the right shows FLORIS results for every combination of the two yaw angles in 2.5° steps; the third turbine stays facing the wind, because steering its wake gains nothing. Power falls with yaw angle γ roughly as cos<sup>1.88</sup>γ (FLORIS's <code>cosine-loss</code> operation model for this turbine). Positive yaw here turns the rotor so that the wake bends to the right looking downwind.</p>
+            <p>The best angles come from FLORIS's serial-refine optimiser (Fleming et al. 2022), which turns one turbine at a time from upstream to downstream and keeps the angle that gives the most farm power. For the whole farm it searched −25° to +25° for every turbine, at every 5° of wind direction and every 1 m/s from 4 to 11 m/s. The map above uses those angles when "Wake steering on" is ticked. Engineering models like this one tend to agree with field tests on the trend, but measured gains are usually smaller and depend strongly on atmospheric stability and how steady the wind direction is. Steering also adds loads on the yawed rotors, which this page does not cover.</p>
+            <p>A detail for FLORIS users: its own flow plots evaluate secondary steering with the final crosswind velocity field, which includes a turbine's own induced crossflow, so a yawed wake is drawn more deflected there than in the power calculation. The maps on this page use the effective yaw from the power calculation, so picture and numbers agree.</p>
+        </details>
+    </section>
+
+    <section id="energy">
+        <span class="eyebrow">Annual energy production · wind rose</span>
+        <h2>How much energy does the farm make in a year?</h2>
+        <p>Over a year the wind comes from every direction, mostly from the south-west, and at every speed. Weighting the farm's power for each direction and speed by how often that wind occurs gives the annual energy production. The wake losses are what separates the two numbers below. The average wind speed at hub height is <span id="wind-mean">10</span> m/s.</p>
+        <ul class="stats stats-4 wide">
+            <li><b>Without wakes</b><span id="aep-gross">–</span></li>
+            <li><b>With wakes</b><span id="aep-net">–</span></li>
+            <li><b>Wake loss</b><span id="aep-loss">–</span></li>
+            <li><b>Capacity factor</b><span id="aep-cf">–</span></li>
+        </ul>
+        <div class="farm-rowgrid wide">
+            <figure class="farm-fig">
+                <figcaption>Wind rose at 150 m</figcaption>
+                <canvas id="rose" class="farm-rose" role="img" aria-label="Wind rose of the Borssele site at 150 metres. The wind comes most often from the south-west and west-south-west, which also have the highest wind speeds."></canvas>
+                <p class="meta farm-legend" id="rose-legend"></p>
+                <p class="meta">Share of the year the wind blows from each 30° sector, split by wind speed. The area of each wedge is proportional to its share.</p>
+            </figure>
+            <figure class="farm-fig">
+                <figcaption>Energy by wind direction</figcaption>
+                <canvas id="sector-chart" class="farm-chart farm-chart-tall" role="img" aria-label="Energy per year by wind direction sector, with and without wakes. The south-west sectors produce most of the energy."></canvas>
+                <p class="meta"><span class="key key-1"></span>with wakes <span class="key key-line"></span>without wakes. Hover over a sector here or in the wind rose.</p>
+            </figure>
+        </div>
+        <div class="farm-rowgrid wide">
+            <figure class="farm-fig">
+                <figcaption>Wake loss of each turbine over a year</figcaption>
+                <canvas id="loss-map" class="farm-chart farm-chart-tall" role="img" aria-label="Map of the 74 turbines coloured by their yearly wake loss. Turbines on the south-western edge lose least, turbines in the middle and on the north-eastern side lose most."></canvas>
+                <p class="meta farm-gradient"><span>0 %</span><i id="loss-legend"></i><span id="loss-max">–</span></p>
+            </figure>
+            <div class="farm-text">
+                <p>The turbines on the edges, especially the south-western one that faces the most frequent winds, lose the least. Those in the middle of the farm sit in someone's wake for most of the year. Hover over a turbine for its yearly energy.</p>
+                <p>The loss is modest for two reasons. The wind at this site is above the turbine's rated speed for more than a third of the year, and then even a turbine in a wake often still makes its full 15 MW. And the wake model matters. Engineering models whose wakes recover quickly have been found to underestimate wakes at farm scale (Fischereit et al. 2022). TurbOPark, a model Ørsted introduced to capture the long-distance wakes of large offshore farms (Nygaard et al. 2020) and also part of FLORIS, predicts a wake loss of <b id="aep-tp-loss">–</b> for the same farm and wind. Which number is closer to reality for this farm cannot be settled without measurements.</p>
+            </div>
+        </div>
+        <details>
+            <summary>Technical details</summary>
+            <p>Wind climate: the hub-height wind resource of the IEA Wind 740-10-MW Reference Offshore Wind Plants (Kainz et al. 2024), given as a Weibull distribution for each of twelve 30° sectors at 119 m, a turbulence intensity for each wind speed and a power-law shear exponent of 0.08. The Weibull scale parameters are moved from 119 m to 150 m with that shear exponent, the shape parameters are kept. Each sector is spread evenly over 5° direction bins, and wind speeds are binned in 1 m/s steps from 3 to 25 m/s. AEP is the frequency-weighted sum of farm power over all bins times 8,760 hours, without electrical losses or downtime. Using 1° direction bins instead gives a wake loss of <span id="aep-1deg">–</span>. The TurbOPark comparison uses FLORIS's <code>turboparkgauss</code> velocity model (A = 0.04, mirror wake on) with the same turbines, inflow and bins, and no deflection or secondary effects.</p>
+            <div class="table-wrap">
+                <table class="sim-table">
+                    <thead><tr><th>Sector</th><th>Frequency</th><th>Weibull A at 150 m [m/s]</th><th>Weibull k</th><th>Mean speed [m/s]</th><th>Energy without wakes [GWh]</th><th>With wakes [GWh]</th><th>Wake loss</th></tr></thead>
+                    <tbody id="sector-table"></tbody>
+                </table>
+            </div>
+        </details>
+    </section>
+
+    <section id="method">
+        <span class="eyebrow">Method</span>
+        <h2>What goes into these numbers?</h2>
+        <h3>Layout</h3>
+        <p>The 74 turbine positions are the regular layout of the IEA Wind 740-10-MW Reference Offshore Wind Plants, on the Borssele III/IV site about 40 km off the Dutch coast. That reference plant was designed for 74 IEA 10 MW turbines with a 198 m rotor; here the positions are kept and the turbines are replaced by the IEA 15 MW reference turbine (242 m rotor, 150 m hub height), which makes a 1,110 MW farm with turbines about 7 rotor diameters from their nearest neighbour. The layout was not re-optimised for the larger turbine.</p>
+        <h3>Turbine</h3>
+        <p>FLORIS's library model of the IEA Wind 15-MW reference turbine (<code>iea_15MW</code>): power and thrust curves from the turbine's published performance table, cut-in 3 m/s, rated 10.6 m/s, cut-out 25 m/s, 6° shaft tilt and the <code>cosine-loss</code> yaw model. Air density 1.225 kg/m³. The rotor is sampled with 3 × 3 points.</p>
+        <h3>Wake model parameters</h3>
+        <div class="table-wrap">
+            <table class="sim-table">
+                <thead><tr><th>Part</th><th>FLORIS model</th><th>Parameters (FLORIS defaults)</th></tr></thead>
+                <tbody>
+                    <tr><td>Velocity deficit</td><td><code>gauss</code></td><td>α = 0.58, β = 0.077, k<sub>a</sub> = 0.38, k<sub>b</sub> = 0.004 (wake growth k = k<sub>a</sub>·TI + k<sub>b</sub>)</td></tr>
+                    <tr><td>Deflection</td><td><code>gauss</code></td><td>α = 0.58, β = 0.077, k<sub>a</sub> = 0.38, k<sub>b</sub> = 0.004, a<sub>d</sub> = b<sub>d</sub> = 0, d<sub>m</sub> = 1</td></tr>
+                    <tr><td>Added turbulence</td><td><code>crespo_hernandez</code></td><td>initial = 0.1, constant = 0.5, a<sub>i</sub> = 0.8, downstream = −0.32</td></tr>
+                    <tr><td>Combination</td><td><code>sosfs</code></td><td>sum of squares of the deficits, relative to the free stream</td></tr>
+                    <tr><td>GCH options</td><td></td><td>secondary steering, yaw-added recovery and transverse velocities on</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h3>What the model leaves out</h3>
+        <p>FLORIS is a steady engineering model: it predicts time-averaged wakes in seconds and is widely used for layout design and control studies, but it does not resolve turbulence or the meandering of real wakes. It also leaves out the slowdown of the wind in front of the whole farm (blockage), the effect of neighbouring wind farms, changes in atmospheric stability, and losses from cables, transformers and downtime. Turbulence intensity and shear are taken as one value for each wind speed rather than varying through the day and the seasons.</p>
+        <details>
+            <summary>Technical details</summary>
+            <p>Precomputation: <a href="https://github.com/vinzentbohland/vinzentbohland.github.io/tree/main/farm/tools">farm/tools</a>. <code>farm_precompute.py</code> runs FLORIS for the maps (every 1° of wind direction at 6, 9 and 12 m/s), the three-turbine row (625 yaw combinations) and the energy calculation, and records the inputs FLORIS's wake models receive for every turbine; <code>farm_steer_opt.py</code> runs the farm-wide yaw optimisation. <code>validate.py</code> checks the map formula against FLORIS's own flow plane: the largest difference is below 10<sup>−12</sup> m/s, and the browser code agrees with the Python version to within 10<sup>−7</sup> m/s.</p>
+        </details>
+    </section>
+
+    <section>
+        <h2>Credits</h2>
+        <p class="meta">Wake model: <a href="https://github.com/NREL/floris">FLORIS</a> 4.7 by NREL (<a href="farm/LICENSE-FLORIS.txt">BSD 3-Clause License</a>); the map drawing in this page ports its Gauss wake formulas. Layout, site boundary and wind resource: <a href="https://github.com/IEAWindSystems/IEA-Wind-740-10-ROWP">IEA Wind 740-10-MW Reference Offshore Wind Plants</a> (<a href="farm/LICENSE-IEA-Wind-740-10-ROWP.txt">Apache License 2.0</a>); Kainz, Quick, Souza de Alencar, Sanchez Perez Moreno, Dykes, Bay, Zaaijer and Bortolotti (2024), <a href="https://www.nlr.gov/docs/fy24osti/87923.pdf">IEA Wind TCP Task 55: The IEA Wind 740-10-MW Reference Offshore Wind Plants</a>, NREL/TP-5000-87923. Turbine: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a> (<a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>); Gaertner et al. (2020), NREL/TP-5000-75698. Wake models: Bastankhah and Porté-Agel (2014, 2016), Niayifar and Porté-Agel (2016), Crespo and Hernández (1996), King et al. (2021, Wind Energy Science 6, 701–714); yaw optimiser: Fleming et al. (2022, Journal of Physics: Conference Series 2265, 032109). TurbOPark: Nygaard et al. (2020, Journal of Physics: Conference Series 1618) and Pedersen et al. (2022, Journal of Physics: Conference Series 2265, 022063). Model comparison: Fischereit et al. (2022, <a href="https://wes.copernicus.org/articles/7/1069/2022/">Wind Energy Science 7, 1069–1091</a>).</p>
+    </section>
+</main>
+
+<footer class="site-foot">
+    <div class="wrap">
+        <nav aria-label="Footer"><a href="/">Home</a> · <a href="/turbine.html">3D Model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/farm.html">Farm</a> · <a href="/privacy.html">Privacy</a></nav>
+        <p>No cookies, no tracking.</p>
+    </div>
+</footer>
+</body>
+</html>
