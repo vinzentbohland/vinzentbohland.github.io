@@ -1,6 +1,7 @@
 """Build a glTF of the IEA-15-240-RWT (monopile) from its windIO ontology file.
 Usage: python build_rwt.py IEA-15-240-RWT.yaml turbine_only.glb [site_model.glb]
 The optional third file adds the translucent sea surface; that is the file served on the site.
+An optional fourth file gets the separate, animatable parts used by turbine-simulation.html.
 Also writes turbine_only_zup.stl (Z-up, metres) for checks.
 Frame (before export): x = upwind (shaft direction), z = up, origin at tower axis / mean sea level."""
 import sys, yaml, numpy as np, trimesh
@@ -131,3 +132,31 @@ if len(sys.argv) > 3:
         baseColorFactor=[40, 110, 160, 90], metallicFactor=0.0, roughnessFactor=0.2, alphaMode='BLEND', doubleSided=True))
     sc = trimesh.Scene(); sc.add_geometry(mesh, node_name='turbine'); sc.add_geometry(water, node_name='sea_surface')
     sc.export(sys.argv[3])
+
+# ---------- optional: separate, animatable parts for turbine/animate (4th argument) ----------
+# Parts are written in OpenFAST/ElastoDyn axes (x downwind, y to port, z up; Z-up, not glTF's Y-up), each in its own local frame:
+#   blade    : ElastoDyn blade frame b at the blade root (xb toward the suction side/downwind, yb toward the trailing edge, zb along the span)
+#   hub      : shaft frame at the hub centre (x along the tilted shaft, downwind)
+#   nacelle  : yaw-bearing frame at the tower top (nacelle box + generator, tilt included)
+#   tower    : tower from its base, finely sliced in z so it can bend; monopile: static, seabed to transition piece
+if len(sys.argv) > 4:
+    S2E = np.diag([-1.0, -1.0, 1.0, 1.0])                        # script frame (X upwind) -> ElastoDyn frame (x downwind): 180 deg about z
+    bl = blade.copy(); bl.apply_transform(np.diag([1.0, -1.0, 1.0, 1.0]));   # trimesh flips the winding for mirror transforms; mesh frame (y = direction of motion) -> b frame (yb = toward TE)
+    assert bl.volume > 0
+    tilt_inv = R(tilt, [0, 1, 0]) @ T(-hub_c)                   # undo the hub placement: script frame -> shaft frame (X upwind)
+    hub = parts[3].copy().apply_transform(S2E @ tilt_inv)
+    top = T([0, 0, -tower_top])
+    nacelle = trimesh.util.concatenate([parts[4].copy().apply_transform(S2E), parts[5].copy().apply_transform(S2E)]).apply_transform(top)
+    zt = np.array(tw['reference_axis']['z']['values']); dt_ = np.array(tw['outer_shape']['outer_diameter']['values'])
+    zf = np.unique(np.r_[zt, np.arange(zt[0], zt[-1], 2.0)])
+    tower = column(zf, np.interp(zf, zt, dt_))
+    mono = column(np.r_[-water_depth, zm[keep], zt[0]], np.r_[dm[keep][0], dm[keep], dt_[0]])
+    sc = trimesh.Scene()
+    for nm, m_ in [('blade', bl), ('hub', hub), ('nacelle', nacelle), ('tower', tower), ('monopile', mono)]:
+        m_ = trimesh.graph.smooth_shade(m_, angle=np.radians(35))
+        m_.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
+            baseColorFactor=[170, 178, 188, 255], metallicFactor=0.1, roughnessFactor=0.55))
+        sc.add_geometry(m_, node_name=nm, geom_name=nm)
+    sc.export(sys.argv[4])
+    print('parts: hub centre rel. tower top (x downwind, z up)', (S2E[:3, :3] @ hub_c - [0, 0, tower_top]).round(3),
+          'tower top', tower_top, 'tower base', zt[0], 'hub radius', hubD/2, 'tilt', np.degrees(tilt), 'cone', np.degrees(cone))

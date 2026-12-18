@@ -66,3 +66,24 @@ footer a { color: var(--muted); }
 .page { padding-top: 2rem; padding-bottom: 2rem; }
 .tagline a { color: inherit; }
 .turbine-viewer { display: block; width: 100%; height: min(75vh, 640px); background: linear-gradient(var(--sky-top), var(--sky-bottom)); border-radius: 8px; }
+.sim-stage { position: relative; }
+.sim-canvas { touch-action: none; }
+.sim-status { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); pointer-events: none; }
+.sim-status[hidden] { display: none; }
+.sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: .8rem 0 .2rem; font-size: .95rem; }
+.sim-controls button, .sim-controls select { font: inherit; font-size: .9rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .3rem .7rem; cursor: pointer; }
+.sim-controls button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.sim-cases { display: flex; gap: .3rem; }
+.sim-range { display: flex; align-items: center; gap: .5rem; flex: 1 1 14rem; }
+.sim-range input { flex: 1; accent-color: var(--accent); }
+.sim-range output { min-width: 4.2rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.sim-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1.4rem; margin: 1rem 0; }
+@media (max-width: 560px) { .sim-charts { grid-template-columns: 1fr; } }
+.sim-chart { margin: 0; }
+.sim-chart figcaption { display: flex; justify-content: space-between; gap: .5rem; font-size: .85rem; color: var(--muted); }
+.sim-chart figcaption b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sim-chart canvas { display: block; width: 100%; height: 72px; cursor: col-resize; touch-action: none; }
+.table-wrap { overflow-x: auto; }
+.sim-table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.sim-table th, .sim-table td { white-space: nowrap; text-align: left; padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.sim-table th { font-weight: 600; }
