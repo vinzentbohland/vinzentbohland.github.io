@@ -4,6 +4,20 @@
     --accent: #0b6e8a;
     --bg: #fbfbfa;
     --line: #e3e6e8;
+    --hero-bg: #1d2733;
+    --hero-sub: #d6e4ea;
+    color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ink: #e4e9ee;
+        --muted: #9aa7b3;
+        --accent: #5cc0dd;
+        --bg: #14191f;
+        --line: #2a323b;
+        --hero-bg: #0d1116;
+        --hero-sub: #b9cbd4;
+    }
 }
 * { box-sizing: border-box; }
 body {
@@ -14,9 +28,9 @@ body {
 }
 .wrap { max-width: 760px; margin: 0 auto; padding: 0 1.25rem; }
 a { color: var(--accent); }
-.hero { background: var(--ink); color: #fff; padding: 3.5rem 0 1.5rem; }
+.hero { background: var(--hero-bg); color: #fff; padding: 3.5rem 0 1.5rem; }
 .hero h1 { margin: 0; font-size: 2.4rem; letter-spacing: -0.01em; }
-.tagline { margin: .4rem 0 0; font-size: 1.1rem; color: #d6e4ea; }
+.tagline { margin: .4rem 0 0; font-size: 1.1rem; color: var(--hero-sub); }
 .location { margin: .2rem 0 1.5rem; color: #9fb1bc; font-size: .95rem; }
 nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
 nav a { color: #fff; text-decoration: none; font-size: .95rem; opacity: .85; }
@@ -45,3 +59,4 @@ footer a { color: var(--muted); }
 .timeline li { margin: .6rem 0; padding-left: 6.5rem; position: relative; }
 .timeline span { position: absolute; left: 0; color: var(--muted); font-size: .95rem; }
 @media (max-width: 560px) { .timeline li { padding-left: 0; } .timeline span { position: static; display: block; } }
+.page { padding-top: 2rem; padding-bottom: 2rem; }
