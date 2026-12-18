@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>15 MW reference wind turbine in 3D | Vinzent Bohland</title>
+    <meta name="description" content="Interactive 3D model of the IEA Wind 15-MW offshore reference wind turbine.">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="turbine/model-viewer.min.js"></script>
+</head>
+<body>
+<header class="hero">
+    <div class="wrap">
+        <h1>A 15 MW wind turbine in 3D</h1>
+        <p class="tagline"><a href="/">Vinzent Bohland</a></p>
+    </div>
+</header>
+
+<main class="wrap">
+    <section>
+        <model-viewer class="turbine-viewer"
+            src="turbine/iea-15-240-rwt.glb"
+            alt="3D model of the IEA Wind 15-MW reference wind turbine on a monopile: tower, nacelle and three blades"
+            camera-controls auto-rotate rotation-per-second="12deg"
+            interaction-prompt="none" shadow-intensity="0.6" exposure="0.75" tone-mapping="neutral"
+            camera-orbit="40deg 82deg auto" loading="eager">
+        </model-viewer>
+        <p class="meta">Drag to rotate, scroll or pinch to zoom.</p>
+    </section>
+
+    <section>
+        <h2>What you're looking at</h2>
+        <p>This is the IEA Wind 15-MW offshore reference wind turbine, an openly published turbine design that researchers use as a common baseline for simulations and studies. It has a rotor diameter of 240 m and a hub height of 150 m, and stands on a monopile foundation. The model shows the outer shape only, without internal structure.</p>
+    </section>
+
+    <section>
+        <h2>Credits</h2>
+        <p class="meta">Geometry: <a href="https://github.com/IEAWindTask37/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a> by IEA Wind TCP Task 37, NREL and DTU, from its STL outer-shape files, converted to glTF. Licensed under the <a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>. Gaertner et al. (2020), <a href="https://www.nrel.gov/docs/fy20osti/75698.pdf">Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</a>, NREL/TP-5000-75698. Viewer: <a href="https://modelviewer.dev/">&lt;model-viewer&gt;</a> (<a href="turbine/LICENSE-model-viewer.txt">Apache License 2.0</a>), hosted on this site.</p>
+    </section>
+</main>
+
+<footer class="wrap">
+    <a href="/">Home</a> · <a href="/privacy.html">Privacy</a>
+</footer>
+</body>
+</html>
