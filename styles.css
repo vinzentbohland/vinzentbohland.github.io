@@ -6,6 +6,8 @@
     --line: #e3e6e8;
     --hero-bg: #1d2733;
     --hero-sub: #d6e4ea;
+    --sky-top: #b9d0e3;
+    --sky-bottom: #e9eff4;
     color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -17,6 +19,8 @@
         --line: #2a323b;
         --hero-bg: #0d1116;
         --hero-sub: #b9cbd4;
+        --sky-top: #24374a;
+        --sky-bottom: #161d25;
     }
 }
 * { box-sizing: border-box; }
@@ -60,3 +64,5 @@ footer a { color: var(--muted); }
 .timeline span { position: absolute; left: 0; color: var(--muted); font-size: .95rem; }
 @media (max-width: 560px) { .timeline li { padding-left: 0; } .timeline span { position: static; display: block; } }
 .page { padding-top: 2rem; padding-bottom: 2rem; }
+.tagline a { color: inherit; }
+.turbine-viewer { display: block; width: 100%; height: min(75vh, 640px); background: linear-gradient(var(--sky-top), var(--sky-bottom)); border-radius: 8px; }
