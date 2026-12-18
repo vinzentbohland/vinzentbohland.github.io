@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>15 MW wind turbine in turbulent wind: OpenFAST simulations | Vinzent Bohland</title>
+    <meta name="description" content="The IEA Wind 15-MW offshore reference turbine animated from OpenFAST aero-servo-hydro-elastic simulations in turbulent wind and irregular waves.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#1d2733" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d1116" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="turbine/sim/viewer.min.js?v=1"></script>
+</head>
+<body>
+<header class="hero">
+    <div class="wrap">
+        <h1>A 15 MW turbine in turbulent wind</h1>
+        <p class="tagline"><a href="/">Vinzent Bohland</a></p>
+    </div>
+</header>
+
+<main class="wrap">
+    <section id="sim">
+        <div class="sim-stage">
+            <canvas class="sim-canvas turbine-viewer" aria-label="Animated 3D model of the IEA 15 MW wind turbine, moved by the simulation results: rotor speed, blade pitch, blade and tower deflection, and waves"></canvas>
+            <p class="sim-status" role="status">Loading simulation…</p>
+        </div>
+        <div class="sim-controls">
+            <div class="sim-cases" id="sim-cases" role="group" aria-label="Mean wind speed">
+                <button type="button" data-case="U08" aria-pressed="false">8 m/s</button>
+                <button type="button" data-case="U12" aria-pressed="true">12 m/s</button>
+                <button type="button" data-case="U18" aria-pressed="false">18 m/s</button>
+                <button type="button" data-case="U24" aria-pressed="false">24 m/s</button>
+            </div>
+            <button type="button" id="sim-play" aria-pressed="true">Pause</button>
+            <label class="sim-range">Time <input type="range" id="sim-time" min="0" max="599.9" step="0.1" value="0"> <output id="sim-clock">0.0 s</output></label>
+            <label>Speed <select id="sim-speed"><option value="0.5">0.5×</option><option value="1" selected>1× (real time)</option><option value="2">2×</option><option value="5">5×</option></select></label>
+            <label>Deflections <select id="sim-scale"><option value="1" selected>true scale</option><option value="3">3× exaggerated</option><option value="10">10× exaggerated</option></select></label>
+        </div>
+        <p class="meta">Drag to orbit, scroll or pinch to zoom. Click or drag in a chart to jump in time.</p>
+        <div class="sim-charts" id="sim-charts"></div>
+    </section>
+
+    <section>
+        <h2>What you're seeing</h2>
+        <p>Every motion here comes from a pre-computed simulation with <a href="https://github.com/OpenFAST/openfast">OpenFAST</a>, the open-source wind turbine simulation code maintained by NREL. It couples blade aerodynamics, the elastic blades and tower, the pitch and torque controller, the monopile and the waves. The model is the official OpenFAST input deck of the IEA Wind 15-MW reference turbine on its monopile, unchanged apart from the wind, the sea state and the list of output channels. Each run is ten minutes of turbulent wind and irregular waves, the standard length for a load simulation; your browser only replays the results.</p>
+        <p>The rotor speed, the three blade pitch angles, the bending of each blade in flap and edge direction, the tower bending, the motion of the transition piece and the wave surface all follow the simulation. Pick a wind speed to compare the operating regions: at 8 m/s the controller keeps the blades at fine pitch and tracks the best tip-speed ratio, at 12 m/s the turbine sits just above rated power and pitches to hold 15 MW, and at 18 and 24 m/s it pitches the blades far out of the wind.</p>
+    </section>
+
+    <section>
+        <h2>Load cases</h2>
+        <div class="table-wrap">
+        <table class="sim-table">
+            <thead><tr><th>Case</th><th>Mean wind at hub</th><th>Turbulence intensity</th><th>Waves (JONSWAP)</th><th>Mean power</th><th>Max. flapwise tip deflection</th></tr></thead>
+            <tbody id="sim-table-body">
+                <tr><td>8 m/s</td><td>8.2 m/s</td><td>22.8 %</td><td>H<sub>s</sub> 1.32 m, T<sub>p</sub> 8.0 s</td><td>7.3 MW</td><td>17.8 m</td></tr>
+                <tr><td>12 m/s</td><td>12.1 m/s</td><td>16.6 %</td><td>H<sub>s</sub> 1.84 m, T<sub>p</sub> 7.4 s</td><td>14.6 MW</td><td>20.0 m</td></tr>
+                <tr><td>18 m/s</td><td>17.9 m/s</td><td>13.7 %</td><td>H<sub>s</sub> 3.06 m, T<sub>p</sub> 8.0 s</td><td>15.0 MW</td><td>12.3 m</td></tr>
+                <tr><td>24 m/s</td><td>24.4 m/s</td><td>14.1 %</td><td>H<sub>s</sub> 4.52 m, T<sub>p</sub> 9.5 s</td><td>14.9 MW</td><td>9.1 m</td></tr>            </tbody>
+        </table>
+        </div>
+        <p class="meta">Common settings: IEC 61400-1 normal turbulence model, class B (reference turbulence intensity 0.14), Kaimal spectra, power-law shear exponent 0.14, generated with TurbSim on a 19 × 19 grid over 270 m × 270 m (15 m spacing). Wind and waves both come from the same direction, along the rotor axis, without yaw misalignment. Significant wave heights and peak periods follow the wind-wave relation in table 6-2 of the turbine's definition report. Water depth 30 m. OpenFAST 4.2.1 with the ROSCO 2.10 controller; time step 0.005 s, 660 s simulated, the first 60 s discarded as start-up transient; results stored at 10 Hz.</p>
+    </section>
+
+    <section>
+        <h2>What is simplified</h2>
+        <ul>
+            <li>The blades and tower deform exactly as OpenFAST's structural model (ElastoDyn) computes them: two flapwise and one edgewise mode per blade, two fore-aft and two side-to-side modes for the tower. That model is itself a reduced one; torsion of the blades is not modelled.</li>
+            <li>Cross-sections are moved with the deflection but not rotated with the local bending slope, which shifts the blade surface by a few centimetres at most.</li>
+            <li>The underwater monopile is drawn rigid. In the simulation it flexes, and its motion at the transition piece (a few centimetres) is shown.</li>
+            <li>The sea surface is rebuilt from the simulated wave elevation at the monopile, using linear wave theory for long-crested waves travelling with the wind. That matches the simulation's unidirectional first-order waves, but the wave field only exists near the turbine.</li>
+            <li>Spinner and nacelle shapes are schematic, as on the <a href="turbine.html">3D model page</a>.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Credits</h2>
+        <p class="meta">Turbine model: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a> (OpenFAST monopile model with ROSCO, and the windIO geometry for the 3D shape), developed within IEA Wind TCP Task 37 by NREL, DTU and the University of Maine, <a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>. Gaertner et al. (2020), <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</a>, NREL/TP-5000-75698. Simulation: <a href="https://github.com/OpenFAST/openfast">OpenFAST</a> and TurbSim (Apache License 2.0), <a href="https://github.com/NREL/ROSCO">ROSCO</a> (Apache License 2.0). The scripts that set up the runs and reduce the results are in <a href="https://github.com/vinzentbohland/vinzentbohland.github.io/tree/main/turbine/tools">turbine/tools</a>. Rendering: <a href="https://threejs.org/">three.js</a> (<a href="turbine/sim/LICENSE-three.txt">MIT License</a>), hosted on this site.</p>
+    </section>
+</main>
+
+<footer class="wrap">
+    <a href="/">Home</a> · <a href="turbine.html">3D model</a> · <a href="/privacy.html">Privacy</a>
+</footer>
+</body>
+</html>
