@@ -101,3 +101,9 @@ footer a { color: var(--muted); }
 details { margin: .8rem 0 1rem; font-size: .95rem; }
 summary { cursor: pointer; color: var(--accent); }
 details p { color: var(--ink); }
+:root { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; }
+@media (prefers-color-scheme: dark) { :root { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; } }
+.sim-campbell canvas { display: block; width: 100%; height: 360px; }
+.sim-campbell { margin: 1rem 0 .4rem; }
+.sim-campbell figcaption { display: flex; justify-content: space-between; gap: .5rem; font-size: .9rem; }
+.sim-campbell figcaption b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }

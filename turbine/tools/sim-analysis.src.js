@@ -87,10 +87,50 @@ function drawDEL(p) {
   g.fillStyle = css('--muted'); g.textAlign = 'center'; g.fillText('Mean wind speed', A.m.l + A.pw / 2, H - 14);
 }
 
+
+// ---------- Campbell diagram: natural frequencies vs wind speed against rotor excitations nP ----------
+function drawCampbell(p) {
+  const { g, W, H } = setup(p.cv), st = get(), C = S.campbell;
+  const A = axes(g, W, H, [3, 25], [0, 1.6], 'Wind speed [m/s]', 'Frequency [Hz]');
+  const sw = S.steady.wind, rpm = S.steady.rpm, sel = sw.map((u, i) => i).filter(i => sw[i] >= 3 && sw[i] <= 25);
+  // excitations 1P, 3P, 6P, 9P from the steady rotor-speed schedule
+  g.setLineDash([4, 3]); g.lineWidth = 1; g.strokeStyle = css('--muted'); g.fillStyle = css('--muted'); g.textAlign = 'left'; g.textBaseline = 'middle';
+  for (const n of [1, 3, 6, 9]) {
+    g.beginPath(); sel.forEach((i, j) => { const x = A.X(sw[i]), y = A.Y(n * rpm[i] / 60); j ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+    const yEnd = n * rpm[sel[sel.length - 1]] / 60; if (yEnd < 1.6) g.fillText(`${n}P`, A.X(25) - 16, A.Y(yEnd) + (n === 1 ? 9 : -7));
+  }
+  g.setLineDash([]);
+  // modes: one colour per family, direct labels
+  const fams = [['tower', '--series-1', '1st tower bending'], ['edge1', '--series-2', 'blade edge'], ['flap2', '--series-3', '2nd blade flap']];
+  const line = (xs, ys, col, dots = true) => { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); let on = false;
+    xs.forEach((x, i) => { if (ys[i] == null) { on = false; return; } on ? g.lineTo(A.X(x), A.Y(ys[i])) : g.moveTo(A.X(x), A.Y(ys[i])); on = true; }); g.stroke();
+    if (dots) { g.fillStyle = col; xs.forEach((x, i) => { if (ys[i] != null) { g.beginPath(); g.arc(A.X(x), A.Y(ys[i]), 2.5, 0, 7); g.fill(); } }); } };
+  const label = (txt, y) => { g.fillStyle = css('--ink'); g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(txt, A.X(3) + 4, A.Y(y) - 3); };
+  for (const [fam, col, name] of fams) {
+    const c = css(col);
+    if (fam === 'tower') { const f = (C.tower.FA + C.tower.SS) / 2; line([3, 25], [f, f], c, false); label(`${name} (FA ${C.tower.FA.toFixed(3)}, SS ${C.tower.SS.toFixed(3)} Hz)`, f); continue; }
+    const TAG = { BW: 'backward whirl', coll: 'collective', FW: 'forward whirl' };
+    const ms = ['BW', 'coll', 'FW'].map(tag => [tag, C.modes[`${fam}_${tag}`]]).filter(([, m]) => m && m.f.some(v => v != null));
+    const first = m => m.f.find(v => v != null);
+    ms.forEach(([, m]) => line(C.wind, m.f, c));
+    const ys = ms.map(([, m]) => first(m)), close = ys.some((y, i) => ys.some((z, j) => i !== j && Math.abs(A.Y(y) - A.Y(z)) < 16));
+    if (close) label(`${name}: ${ms.map(([t]) => TAG[t].split(' ')[0]).join(', ')}`, Math.max(...ys));   // one label for a tight bundle
+    else ms.forEach(([t, m]) => label(`${name}, ${TAG[t]}`, first(m)));
+  }
+  // the turbine right now: rotor speed of the replay as 1P and 3P
+  if (st.ready) {
+    const u = st.val('windRot'), r = st.val('rotSpeed');
+    g.strokeStyle = css('--ink'); g.lineWidth = 1; g.beginPath(); g.moveTo(A.X(u), A.m.t); g.lineTo(A.X(u), A.m.t + A.ph); g.stroke();
+    for (const n of [1, 3]) { g.fillStyle = css('--accent'); g.strokeStyle = css('--bg'); g.lineWidth = 2; g.beginPath(); g.arc(A.X(u), A.Y(n * r / 60), 5, 0, 7); g.fill(); g.stroke(); }
+    p.now.textContent = `${r.toFixed(2)} rpm: 1P ${(r / 60).toFixed(3)} Hz, 3P ${(r / 20).toFixed(3)} Hz`;
+  }
+}
+
 export async function initAnalysis(base, getter) {
   get = getter;
-  S = await fetch(`${base}summary.json?v=1`).then(r => r.json());
+  S = await fetch(`${base}summary.json?v=2`).then(r => r.json());
   for (const cv of document.querySelectorAll('canvas[data-curve]')) plots.push({ cv, key: cv.dataset.curve, draw: drawCurve, now: cv.closest('figure').querySelector('b') });
+  if (S.campbell) for (const cv of document.querySelectorAll('canvas[data-campbell]')) plots.push({ cv, draw: drawCampbell, now: cv.closest('figure').querySelector('b') });
   for (const cv of document.querySelectorAll('canvas[data-del]')) {
     const key = cv.dataset.del, L = S.loads[key], fig = cv.closest('figure');
     fig.querySelector('figcaption span').textContent = `${L.label} (m = ${L.m})`;

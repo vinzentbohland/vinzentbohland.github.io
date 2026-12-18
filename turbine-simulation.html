@@ -12,7 +12,7 @@
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="styles.css">
-    <script type="module" src="turbine/sim/viewer.min.js?v=2"></script>
+    <script type="module" src="turbine/sim/viewer.min.js?v=3"></script>
 </head>
 <body>
 <header class="hero">
@@ -75,6 +75,22 @@
             <summary>Engineer details</summary>
             <p>The steady-state curve is the turbine's published rotor performance table (<code>Documentation/IEA-15-240-RWT_tabular.xlsx</code>, sheet <i>Rotor Performance</i>), computed by WISDEM with the blade-element momentum solver CCBlade for uniform, steady inflow and the controller's optimal set points. Rated wind speed is 10.59 m/s, cut-in 3 m/s, cut-out 25 m/s.</p>
             <p>The simulation points use the rotor-disk-averaged wind speed from AeroDyn (<code>RtVAvgxh</code>) instead of the single hub-height point, because a 240 m rotor averages out small eddies. Even so, the ten-minute averages need not sit on the steady curve: power is a nonlinear function of the wind speed, the rotor cannot follow fast gusts, and near rated wind speed the turbine switches between operating regions. This is why the 12 m/s case averages 14.6 MW rather than 15 MW, and why its mean thrust lies above the steady curve.</p>
+        </details>
+    </section>
+
+    <section id="campbell">
+        <h2>Will it shake itself apart?</h2>
+        <p>Every structure has natural frequencies at which it likes to sway, like a guitar string has its note. The rotor knocks on the tower once per revolution (1P), for example from a slightly uneven blade, and three times per revolution (3P) as each blade passes the tower. If one of these knocks matched a natural frequency, the vibration would build up. The chart shows the turbine's natural frequencies against wind speed, with the 1P and 3P rhythms as dashed lines. The tower's first frequency of about 0.17 Hz sits in the gap between 1P and 3P over the whole operating range, a so-called soft-stiff design. The vertical line marks the rotor speed in the replay right now.</p>
+        <figure class="sim-campbell">
+            <figcaption><span>Natural frequencies and rotor excitation</span><b></b></figcaption>
+            <canvas data-campbell role="img" aria-label="Campbell diagram from 3 to 25 m/s: the first tower bending frequencies at about 0.17 Hz lie between the once-per-revolution line, at most 0.13 Hz, and the three-per-revolution line, at least 0.25 Hz. The first edgewise blade modes lie at about 0.62 and 0.85 Hz and the second flapwise blade modes between about 1.2 and 1.5 Hz."></canvas>
+        </figure>
+        <p class="meta">Coloured lines: natural frequencies (whirling blade modes split into a backward and a forward branch). Dashed grey lines: multiples of the rotor speed from the steady operating schedule. Vertical line: the rotor speed in the replay.</p>
+        <details>
+            <summary>Engineer details</summary>
+            <p>Blade frequencies come from OpenFAST linearisations of the same model (ElastoDyn with SubDyn monopile, AeroDyn, InflowWind) at steady, uniform wind speeds between 4 and 24 m/s. At each operating point OpenFAST trims to the steady state (<code>CalcSteady</code>, rotor speed and pitch from the operating schedule, generator and yaw degrees of freedom off, controller off, unsteady aerodynamics and dynamic inflow off, no waves) and writes linear models at 12 rotor azimuths. These are transformed to the fixed frame with the multi-blade coordinate transform (MBC3) and averaged, using the Campbell post-processing in <a href="https://github.com/OpenFAST/openfast_toolbox">openfast_toolbox</a>. Modes are assigned to blade families by their participation; whirling modes appear as a backward- and forward-whirl pair about ±1P apart in the fixed frame.</p>
+            <p>Simplifications: the first flapwise blade modes are aerodynamically overdamped (damping ratio above 0.5) and therefore not shown; the collective first edgewise mode could not be separated from the drivetrain and is not shown. The rated operating point (10.59 m/s) did not converge in the trim and is left out, so the lines interpolate across it.</p>
+            <p>The tower lines are not from the linearisation. Coupled with the SubDyn monopile it gave an inconsistent split of 0.137 Hz side-to-side and 0.200 Hz fore-aft, while free-decay simulations of the same model (no wind, no waves, rotor parked) give 0.172 Hz side-to-side and 0.173 Hz fore-aft, consistent with the peaks in the spectra of the turbulent runs (about 0.18 Hz). The free-decay values are shown, constant over wind speed, since aerodynamics changes the tower damping much more than its frequency.</p>
         </details>
     </section>
 
