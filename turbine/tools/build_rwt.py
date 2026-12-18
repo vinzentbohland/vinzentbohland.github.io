@@ -117,7 +117,7 @@ mesh.export(sys.argv[2].replace('.glb', '_zup.stl'))
 # to glTF (Y-up)
 mesh.apply_transform(R(-np.pi/2, [1, 0, 0]))
 mesh.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
-    baseColorFactor=[200, 206, 213, 255], metallicFactor=0.1, roughnessFactor=0.55))
+    baseColorFactor=[170, 178, 188, 255], metallicFactor=0.1, roughnessFactor=0.55))
 mesh.export(sys.argv[2])
 
 # ---------- optional scene with translucent sea surface ----------
