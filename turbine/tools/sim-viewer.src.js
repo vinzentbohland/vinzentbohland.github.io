@@ -79,18 +79,13 @@ function buildRig() {
   S.position.set(-12.031, 0, 5.614); S.rotation.y = 6 * DEG;
   const A = new THREE.Group(); S.add(A); A.add(parts.hub);       // rotor azimuth about +x (clockwise seen from upwind)
   // blades: ElastoDyn blade k sits at azimuth + 120 deg (k-1); precone 4 deg upwind; root at hub radius 3.97 m
-  const r = meta.blade_r, B = meta.blade_basis, nb = r.length;
   blades = [0, 1, 2].map(k => {
     const az = new THREE.Group(); az.rotation.x = k * 2 * Math.PI / 3; A.add(az);
     const cone = new THREE.Group(); cone.rotation.y = -4 * DEG; az.add(cone);
     const pitch = new THREE.Group(); pitch.position.z = 3.97; cone.add(pitch);
     const m = parts.blade.clone(); m.geometry = parts.blade.geometry.clone(); pitch.add(m);
-    const p = m.geometry.attributes.position, b0 = Float32Array.from(p.array), w = new Float32Array(p.count * 6);
-    for (let i = 0; i < p.count; i++) for (let j = 0; j < 3; j++) {
-      w[6 * i + j] = interp1(r, B[j].slice(0, nb), b0[3 * i + 2]);
-      w[6 * i + 3 + j] = interp1(r, B[j].slice(nb), b0[3 * i + 2]);
-    }
-    return { pitch, pos: p, base: b0, w };
+    const p = m.geometry.attributes.position;
+    return { pitch, pos: p, base: Float32Array.from(p.array), w: new Float32Array(p.count * 6) };
   });
   // sea surface: unidirectional linear waves along +x, rebuilt from the simulated elevation at the monopile
   const g = new THREE.PlaneGeometry(1000, 1000, 400, 1);
@@ -106,6 +101,16 @@ function buildRig() {
   rig = { P, TT, Y, A };
 }
 
+// Blade deflection shapes. Every case has its own SVD basis (sign and mixing differ between runs), so the
+// per-vertex weights must be rebuilt whenever a case is loaded, never kept from the first one.
+function setBladeBasis() {
+  const r = meta.blade_r, nb = r.length, Bx = meta.blade_basis.map(v => v.slice(0, nb)), By = meta.blade_basis.map(v => v.slice(nb));
+  for (const { base: b0, w } of blades) for (let i = 0, n = b0.length / 3; i < n; i++) for (let j = 0; j < 3; j++) {
+    w[6 * i + j] = interp1(r, Bx[j], b0[3 * i + 2]);
+    w[6 * i + 3 + j] = interp1(r, By[j], b0[3 * i + 2]);
+  }
+}
+
 function setWaves() {
   const W = meta.waves; sea.comp = W.f.map((f, i) => { const w = 2 * Math.PI * f; return [w, waveNumber(w, W.depth), W.a[i], W.phi[i]]; });
   sea.x = Array.from({ length: sea.nx }, (_, i) => sea.pos.getX(i));
@@ -118,7 +123,7 @@ async function loadCase(id) {
   meta = m; data = new Int16Array(buf); idx = Object.fromEntries(meta.channels.map((c, i) => [c, i]));
   if (!blades.length) buildRig();
   const event = id.startsWith('E_'), btn = ui.cases.querySelector(`button[data-case="${id}"]`);
-  setWaves(); ui.time.max = (meta.n - 1) * meta.dt; t = event || wasEvent ? 0 : Math.min(t, +ui.time.max); wasEvent = event;
+  setBladeBasis(); setWaves(); ui.time.max = (meta.n - 1) * meta.dt; t = event || wasEvent ? 0 : Math.min(t, +ui.time.max); wasEvent = event;
   for (const b of document.querySelectorAll('button[data-case]')) b.setAttribute('aria-pressed', String(b.dataset.case === id));
   ui.note.textContent = btn?.dataset.note || ''; ui.note.hidden = !btn?.dataset.note;
   buildCharts(); drawAnalysis(); ui.status.hidden = true;
