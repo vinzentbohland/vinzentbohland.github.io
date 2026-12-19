@@ -19,7 +19,7 @@
     <meta property="og:image" content="https://vinzentbohland.github.io/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Vinzent Bohland, PhD student in wind energy at DTU">
+    <meta property="og:image:alt" content="Vinzent Bohland, PhD fellow in wind energy at DTU">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="controller/controller.js?v=1"></script>
@@ -28,7 +28,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
     <div class="site-head-in">
-        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28"><span>Vinzent Bohland</span></a>
+        <a class="brand" href="/" aria-label="Vinzent Bohland, home"><img src="/favicon.svg" alt="VB monogram logo" width="28" height="28"><span>Vinzent Bohland</span></a>
         <nav class="site-nav" aria-label="Main">
             <a href="/turbine.html">3D model</a>
             <a href="/turbine-simulation.html">Simulation</a>
@@ -76,7 +76,7 @@
     <section id="steps">
         <span class="eyebrow">Step responses · wind staircase</span>
         <h2>How does it react when the wind suddenly picks up?</h2>
-        <p>The controller cannot measure the wind; an anemometer on the nacelle sits in the rotor's wake. ROSCO instead estimates the wind speed from what it can measure, rotor speed, blade pitch and generator torque, with a Kalman filter. In this run the wind jumps by 1 m/s (0.5 m/s around rated) every minute. In region 2 the rotor, with a moment of inertia of 310,000 t m², first speeds up on its own, overshoots its new target while the estimate catches up over about 8 s, and then is pulled back by the generator; it takes around 50 s to settle. Above rated wind the blades start turning about two seconds after the jump (a little later in the strongest winds), the rotor overspeeds by about 0.4 rpm (6 %) and the power briefly reaches 15.9 MW, and rotor speed and power are back at 7.56 rpm and 15 MW about 20 s after the jump. The least calm moment is the crossing of rated wind itself, where the torque and the pitch loop hand over to each other: the wind estimate, the pitch and the power swing back and forth for the whole minute. Pick a step to compare the regions.</p>
+        <p>The controller cannot measure the wind; an anemometer on the nacelle sits in the rotor's wake. ROSCO instead estimates the wind speed from what it can measure, rotor speed, blade pitch, and generator torque, with a Kalman filter. In this run the wind jumps by 1 m/s (0.5 m/s around rated) every minute. In region 2 the rotor, with a moment of inertia of 310,000 t m², first speeds up on its own, overshoots its new target while the estimate catches up over about 8 s, and then is pulled back by the generator; it takes around 50 s to settle. Above rated wind the blades start turning about two seconds after the jump (a little later in the strongest winds), the rotor overspeeds by about 0.4 rpm (6 %) and the power briefly reaches 15.9 MW, and rotor speed and power are back at 7.56 rpm and 15 MW about 20 s after the jump. The least calm moment is the crossing of rated wind itself, where the torque and the pitch loop hand over to each other: the wind estimate, the pitch, and the power swing back and forth for the whole minute. Pick a step to compare the regions.</p>
         <div class="sim-controls wide">
             <label class="sim-range">Step <input type="range" id="step-range" min="1" max="25" step="1" value="9"> <output id="step-out">–</output></label>
             <div class="sim-group"><span id="step-presets-label">Jump to</span>
@@ -96,7 +96,7 @@
         <p class="meta wide"><span class="key key-1"></span>actual <span class="key key-2"></span>controller's wind estimate / minimum pitch <span class="key key-line" style="background:var(--muted)"></span>actual wind / rotor-speed target. Click or drag in the strip below the chart to pick a step; hover for values.</p>
         <details>
             <summary>Technical details</summary>
-            <p>The steps are ramps of 0.5 s in steady, sheared wind (power law exponent 0.14), with no turbulence and still water, so that only the controller's response is seen. "Estimated" is ROSCO's extended-Kalman-filter wind speed estimate (<code>WE_Mode 2</code>), which combines the rotor's power-coefficient table with a model of the drivetrain's rotation; it reads slightly low or high where the real rotor (with flexible blades, shaft tilt and shear) deviates from the table, for example 5.3 instead of 5 m/s in light wind. The rotor-speed target is ROSCO's filtered reference (<code>VS_RefSpd</code>). In region 3 the power exceeds 15 MW during the overspeed because the torque is held constant (<code>VS_ConstPower 0</code>), so power rises with rotor speed. ROSCO's setpoint smoother (<code>SS_Mode 1</code>) keeps the torque and pitch loops from fighting each other near rated wind.</p>
+            <p>The steps are ramps of 0.5 s in steady, sheared wind (power law exponent 0.14), with no turbulence and still water, so that only the controller's response is seen. "Estimated" is ROSCO's extended-Kalman-filter wind speed estimate (<code>WE_Mode 2</code>), which combines the rotor's power-coefficient table with a model of the drivetrain's rotation; it reads slightly low or high where the real rotor (with flexible blades, shaft tilt, and shear) deviates from the table, for example 5.3 instead of 5 m/s in light wind. The rotor-speed target is ROSCO's filtered reference (<code>VS_RefSpd</code>). In region 3 the power exceeds 15 MW during the overspeed because the torque is held constant (<code>VS_ConstPower 0</code>), so power rises with rotor speed. ROSCO's setpoint smoother (<code>SS_Mode 1</code>) keeps the torque and pitch loops from fighting each other near rated wind.</p>
         </details>
     </section>
 
@@ -116,7 +116,7 @@
         </div>
         <details>
             <summary>Technical details</summary>
-            <p>Gains from the ROSCO 2.10 tuning toolbox with the turbine's official tuning file (<code>IEA-15-240-RWT-Monopile_ROSCO.yaml</code>), changing only <code>omega_pc</code>; with the setpoint-smoother gain set to the official file's 0.001, the retuned official case reproduces the official <code>DISCON.IN</code>. The tuning linearises the rigid rotor's aerodynamic torque about the steady operating points and places the poles of the closed loop (rotor inertia plus PI controller) at the chosen frequency and damping, so it leaves out the second-order low-pass filter on the measured generator speed (corner frequency 1.0 rad/s), the pitch rate limit, the tower and the blade flexibility. With ω = 0.2 rad/s these hardly matter; at 0.3 and 0.4 rad/s the filter's phase lag and the rate limit, which the faster tunings run into, are the likely reasons why the full OpenFAST model oscillates where the tuning model predicts a well-damped response. A run at 0.15 rad/s overshoots by 12.8 %, between the slow and the official tuning. "Back within 2 %" is the time after the up-step until the rotor speed stays within 2 % of 7.56 rpm.</p>
+            <p>Gains from the ROSCO 2.10 tuning toolbox with the turbine's official tuning file (<code>IEA-15-240-RWT-Monopile_ROSCO.yaml</code>), changing only <code>omega_pc</code>; with the setpoint-smoother gain set to the official file's 0.001, the retuned official case reproduces the official <code>DISCON.IN</code>. The tuning linearises the rigid rotor's aerodynamic torque about the steady operating points and places the poles of the closed loop (rotor inertia plus PI controller) at the chosen frequency and damping, so it leaves out the second-order low-pass filter on the measured generator speed (corner frequency 1.0 rad/s), the pitch rate limit, and the flexibility of the tower and blades. With ω = 0.2 rad/s these hardly matter; at 0.3 and 0.4 rad/s the filter's phase lag and the rate limit, which the faster tunings run into, are the likely reasons why the full OpenFAST model oscillates where the tuning model predicts a well-damped response. A run at 0.15 rad/s overshoots by 12.8 %, between the slow and the official tuning. "Back within 2 %" is the time after the up-step until the rotor speed stays within 2 % of 7.56 rpm.</p>
         </details>
     </section>
 
@@ -153,7 +153,7 @@
     <section id="method">
         <span class="eyebrow">Method</span>
         <h2>How were these runs made?</h2>
-        <p>All results come from OpenFAST 4.2.1 with the official IEA 15 MW monopile model, unchanged except for the wind input, still water and the controller settings below, coupled to ROSCO 2.10 compiled as the usual Bladed-style controller library. The controller parameter files were generated with the ROSCO tuning toolbox from the turbine's own tuning file. Every curve on this page is a simulation output; nothing was fitted or smoothed.</p>
+        <p>All results come from OpenFAST 4.2.1 with the official IEA 15 MW monopile model, unchanged except for the wind input, still water, and the controller settings below, coupled to ROSCO 2.10 compiled as the usual Bladed-style controller library. The controller parameter files were generated with the ROSCO tuning toolbox from the turbine's own tuning file. Every curve on this page is a simulation output; nothing was fitted or smoothed.</p>
         <div class="table-wrap wide">
             <table class="sim-table">
                 <thead><tr><th>Run</th><th>Wind</th><th>Length</th><th>Controller</th></tr></thead>
@@ -166,19 +166,19 @@
         </div>
         <details>
             <summary>Technical details</summary>
-            <p>Scripts: <a href="https://github.com/vinzentbohland/vinzentbohland.github.io/tree/main/controller/tools">controller/tools</a>. <code>tune.py</code> writes the controller files (official, 80 % peak shaving, ω<sub>pc</sub> 0.1/0.15/0.3/0.4 rad/s), <code>make_wind.py</code> the uniform-wind files, and <code>run_ctrl_cases.sh</code> sets up and runs the cases on top of the Simulation page's case set-up (<code>turbine/tools/of_setup_case.py</code>). <code>ctrl_extract.py</code> resamples the outputs and ROSCO's own log (<code>.RO.dbg</code>, for the wind estimate, minimum pitch and speed target) into <code>controller/data/ctrl.json</code>. The turbulent wind is a 19 × 19 point TurbSim box (Kaimal spectrum, IEC class B normal turbulence model, 17.6 % turbulence intensity at hub height, scaled to that exact value) with shear exponent 0.14. Runs take about 1.5 times real time on one core. Waves were turned off throughout so that the controller's own behaviour is not mixed with wave loads.</p>
+            <p>Scripts: <a href="https://github.com/vinzentbohland/vinzentbohland.github.io/tree/main/controller/tools">controller/tools</a>. <code>tune.py</code> writes the controller files (official, 80 % peak shaving, ω<sub>pc</sub> 0.1/0.15/0.3/0.4 rad/s), <code>make_wind.py</code> the uniform-wind files, and <code>run_ctrl_cases.sh</code> sets up and runs the cases on top of the Simulation page's case set-up (<code>turbine/tools/of_setup_case.py</code>). <code>ctrl_extract.py</code> resamples the outputs and ROSCO's own log (<code>.RO.dbg</code>, for the wind estimate, minimum pitch, and speed target) into <code>controller/data/ctrl.json</code>. The turbulent wind is a 19 × 19 point TurbSim box (Kaimal spectrum, IEC class B normal turbulence model, 17.6 % turbulence intensity at hub height, scaled to that exact value) with shear exponent 0.14. Runs take about 1.5 times real time on one core. Waves were turned off throughout so that the controller's own behaviour is not mixed with wave loads.</p>
         </details>
     </section>
 
     <section>
         <h2>Credits</h2>
-        <p class="meta">Controller: <a href="https://github.com/NREL/ROSCO">ROSCO</a> 2.10 (<a href="controller/LICENSE-ROSCO.txt">Apache License 2.0</a>); Abbas, Zalkind, Pao and Wright (2022), <a href="https://wes.copernicus.org/articles/7/53/2022/">A reference open-source controller for fixed and floating offshore wind turbines</a>, Wind Energy Science 7, 53–73. Simulation: <a href="https://github.com/OpenFAST/openfast">OpenFAST</a> 4.2.1 and TurbSim. Turbine: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a>, monopile version (<a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>); Gaertner et al. (2020), NREL/TP-5000-75698.</p>
+        <p class="meta">Controller: <a href="https://github.com/NREL/ROSCO">ROSCO</a> 2.10 (<a href="controller/LICENSE-ROSCO.txt">Apache License 2.0</a>); Abbas, Zalkind, Pao, and Wright (2022), <a href="https://wes.copernicus.org/articles/7/53/2022/">A reference open-source controller for fixed and floating offshore wind turbines</a>, Wind Energy Science 7, 53–73. Simulation: <a href="https://github.com/OpenFAST/openfast">OpenFAST</a> 4.2.1 and TurbSim. Turbine: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a>, monopile version (<a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>); Gaertner et al. (2020), NREL/TP-5000-75698.</p>
     </section>
 </main>
 
 <footer class="site-foot">
     <div class="wrap">
-        <nav aria-label="Footer"><a href="/">Home</a> · <a href="/turbine.html">3D Model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/controller.html">Controller</a> · <a href="/farm.html">Farm</a> · <a href="/blade.html">Blade</a> · <a href="/privacy.html">Privacy</a></nav>
+        <nav aria-label="Footer"><a href="/">Home</a> · <a href="/turbine.html">3D model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/controller.html">Controller</a> · <a href="/farm.html">Farm</a> · <a href="/blade.html">Blade</a> · <a href="/privacy.html">Privacy</a></nav>
         <p>No cookies, no tracking.</p>
     </div>
 </footer>

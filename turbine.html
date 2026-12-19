@@ -19,7 +19,7 @@
     <meta property="og:image" content="https://vinzentbohland.github.io/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Vinzent Bohland, PhD student in wind energy at DTU">
+    <meta property="og:image:alt" content="Vinzent Bohland, PhD fellow in wind energy at DTU">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="turbine/model-viewer.min.js"></script>
@@ -28,7 +28,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
     <div class="site-head-in">
-        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28"><span>Vinzent Bohland</span></a>
+        <a class="brand" href="/" aria-label="Vinzent Bohland, home"><img src="/favicon.svg" alt="VB monogram logo" width="28" height="28"><span>Vinzent Bohland</span></a>
         <nav class="site-nav" aria-label="Main">
             <a href="/turbine.html" aria-current="page">3D model</a>
             <a href="/turbine-simulation.html">Simulation</a>
@@ -64,7 +64,7 @@
     <section>
         <h2>What you're looking at</h2>
         <p>This is the IEA Wind 15-MW offshore reference wind turbine, an openly published turbine design that researchers use as a common baseline for simulations and studies. Its rotor is 240 m across, the hub sits 150 m above the sea, and it stands on a monopile foundation 10 m in diameter in 30 m of water.</p>
-        <p>The rotor and tower are built directly from the turbine's official geometry definition: the real airfoil shapes, chord, twist and the 4 m blade prebend, the 6° shaft tilt and 4° precone, and the tower and monopile diameters. The spinner and nacelle are simplified, because the reference design does not define their outer shape; the generator disc uses its specified size. The model shows the outer shape only, without internal structure.</p>
+        <p>The rotor and tower are built directly from the turbine's official geometry definition: the real airfoil shapes, chord, and twist, the 4 m blade prebend, the 6° shaft tilt and 4° precone, and the tower and monopile diameters. The spinner and nacelle are simplified, because the reference design does not define their outer shape; the generator disc uses its specified size. The model shows the outer shape only, without internal structure.</p>
         <div class="callout">
             <p><b>See it in action.</b> Watch the same turbine run through OpenFAST simulations in turbulent wind and waves.</p>
             <a class="btn btn-outline" href="turbine-simulation.html">Open simulation →</a>
@@ -73,13 +73,13 @@
 
     <section>
         <h2>Credits</h2>
-        <p class="meta">Geometry: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a>, developed within IEA Wind TCP Task 37 by NREL, DTU and the University of Maine, meshed from its windIO geometry file (<code>WT_Ontology/IEA-15-240-RWT.yaml</code>) with <a href="turbine/tools/build_rwt.py">this script</a>. Licensed under the <a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>. Gaertner et al. (2020), <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</a>, NREL/TP-5000-75698. Viewer: <a href="https://modelviewer.dev/">&lt;model-viewer&gt;</a> (<a href="turbine/LICENSE-model-viewer.txt">Apache License 2.0</a>), hosted on this site.</p>
+        <p class="meta">Geometry: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a>, developed within IEA Wind TCP Task 37 by NREL, DTU, and the University of Maine, meshed from its windIO geometry file (<code>WT_Ontology/IEA-15-240-RWT.yaml</code>) with <a href="turbine/tools/build_rwt.py">this script</a>. Licensed under the <a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>. Gaertner et al. (2020), <a href="https://docs.nlr.gov/docs/fy20osti/75698.pdf">Definition of the IEA 15-Megawatt Offshore Reference Wind Turbine</a>, NREL/TP-5000-75698. Viewer: <a href="https://modelviewer.dev/">&lt;model-viewer&gt;</a> (<a href="turbine/LICENSE-model-viewer.txt">Apache License 2.0</a>), hosted on this site.</p>
     </section>
 </main>
 
 <footer class="site-foot">
     <div class="wrap">
-        <nav aria-label="Footer"><a href="/">Home</a> · <a href="/turbine.html">3D Model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/controller.html">Controller</a> · <a href="/farm.html">Farm</a> · <a href="/blade.html">Blade</a> · <a href="/privacy.html">Privacy</a></nav>
+        <nav aria-label="Footer"><a href="/">Home</a> · <a href="/turbine.html">3D model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/controller.html">Controller</a> · <a href="/farm.html">Farm</a> · <a href="/blade.html">Blade</a> · <a href="/privacy.html">Privacy</a></nav>
         <p>No cookies, no tracking.</p>
     </div>
 </footer>

@@ -19,7 +19,7 @@
     <meta property="og:image" content="https://vinzentbohland.github.io/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Vinzent Bohland, PhD student in wind energy at DTU">
+    <meta property="og:image:alt" content="Vinzent Bohland, PhD fellow in wind energy at DTU">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="farm/farm.js?v=2"></script>
@@ -28,7 +28,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
     <div class="site-head-in">
-        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28"><span>Vinzent Bohland</span></a>
+        <a class="brand" href="/" aria-label="Vinzent Bohland, home"><img src="/favicon.svg" alt="VB monogram logo" width="28" height="28"><span>Vinzent Bohland</span></a>
         <nav class="site-nav" aria-label="Main">
             <a href="/turbine.html">3D model</a>
             <a href="/turbine-simulation.html">Simulation</a>
@@ -172,7 +172,7 @@
         </div>
         <details>
             <summary>Technical details</summary>
-            <p>Wind climate: the hub-height wind resource of the IEA Wind 740-10-MW Reference Offshore Wind Plants (Kainz et al. 2024), given as a Weibull distribution for each of twelve 30° sectors at 119 m, a turbulence intensity for each wind speed and a power-law shear exponent of 0.08. The Weibull scale parameters are moved from 119 m to 150 m with that shear exponent, the shape parameters are kept. Each sector is spread evenly over 5° direction bins, and wind speeds are binned in 1 m/s steps from 3 to 25 m/s. AEP is the frequency-weighted sum of farm power over all bins times 8,760 hours, without electrical losses or downtime. Using 1° direction bins instead gives a wake loss of <span id="aep-1deg">–</span>. The TurbOPark comparison uses FLORIS's <code>turboparkgauss</code> velocity model (A = 0.04, mirror wake on) with the same turbines, inflow and bins, and no deflection or secondary effects.</p>
+            <p>Wind climate: the hub-height wind resource of the IEA Wind 740-10-MW Reference Offshore Wind Plants (Kainz et al. 2024), given as a Weibull distribution for each of twelve 30° sectors at 119 m, a turbulence intensity for each wind speed, and a power-law shear exponent of 0.08. The Weibull scale parameters are moved from 119 m to 150 m with that shear exponent, the shape parameters are kept. Each sector is spread evenly over 5° direction bins, and wind speeds are binned in 1 m/s steps from 3 to 25 m/s. AEP is the frequency-weighted sum of farm power over all bins times 8,760 hours, without electrical losses or downtime. Using 1° direction bins instead gives a wake loss of <span id="aep-1deg">–</span>. The TurbOPark comparison uses FLORIS's <code>turboparkgauss</code> velocity model (A = 0.04, mirror wake on) with the same turbines, inflow, and bins, and no deflection or secondary effects.</p>
             <div class="table-wrap">
                 <table class="sim-table">
                     <thead><tr><th>Sector</th><th>Frequency</th><th>Weibull A at 150 m [m/s]</th><th>Weibull k</th><th>Mean speed [m/s]</th><th>Energy without wakes [GWh]</th><th>With wakes [GWh]</th><th>Wake loss</th></tr></thead>
@@ -188,7 +188,7 @@
         <h3>Layout</h3>
         <p>The 74 turbine positions are the regular layout of the IEA Wind 740-10-MW Reference Offshore Wind Plants, on the Borssele III/IV site off the coast of Zeeland in the Netherlands. That reference plant was designed for 74 IEA 10 MW turbines with a 198 m rotor; here the positions are kept and the turbines are replaced by the IEA 15 MW reference turbine (240 m rotor, 242 m in FLORIS's model, which includes the cone; 150 m hub height), which makes a 1,110 MW farm with turbines about 7 rotor diameters from their nearest neighbour. The layout was not re-optimised for the larger turbine.</p>
         <h3>Turbine</h3>
-        <p>FLORIS's library model of the IEA Wind 15-MW reference turbine (<code>iea_15MW</code>): power and thrust curves from the turbine's published performance table, cut-in 3 m/s, rated 10.6 m/s, cut-out 25 m/s, 6° shaft tilt and the <code>cosine-loss</code> yaw model. Air density 1.225 kg/m³. The rotor is sampled with 3 × 3 points.</p>
+        <p>FLORIS's library model of the IEA Wind 15-MW reference turbine (<code>iea_15MW</code>): power and thrust curves from the turbine's published performance table, cut-in 3 m/s, rated 10.6 m/s, cut-out 25 m/s, 6° shaft tilt, and the <code>cosine-loss</code> yaw model. Air density 1.225 kg/m³. The rotor is sampled with 3 × 3 points.</p>
         <h3>Wake model parameters</h3>
         <div class="table-wrap">
             <table class="sim-table">
@@ -198,27 +198,27 @@
                     <tr><td>Deflection</td><td><code>gauss</code></td><td>α = 0.58, β = 0.077, k<sub>a</sub> = 0.38, k<sub>b</sub> = 0.004, a<sub>d</sub> = b<sub>d</sub> = 0, d<sub>m</sub> = 1</td></tr>
                     <tr><td>Added turbulence</td><td><code>crespo_hernandez</code></td><td>initial = 0.1, constant = 0.5, a<sub>i</sub> = 0.8, downstream = −0.32</td></tr>
                     <tr><td>Combination</td><td><code>sosfs</code></td><td>sum of squares of the deficits, relative to the free stream</td></tr>
-                    <tr><td>GCH options</td><td></td><td>secondary steering, yaw-added recovery and transverse velocities on</td></tr>
+                    <tr><td>GCH options</td><td></td><td>secondary steering, yaw-added recovery, and transverse velocities on</td></tr>
                 </tbody>
             </table>
         </div>
         <h3>What the model leaves out</h3>
-        <p>FLORIS is a steady engineering model: it predicts time-averaged wakes in seconds and is widely used for layout design and control studies, but it does not resolve turbulence or the meandering of real wakes. It also leaves out the slowdown of the wind in front of the whole farm (blockage), the effect of neighbouring wind farms, changes in atmospheric stability, and losses from cables, transformers and downtime. Turbulence intensity and shear are taken as one value for each wind speed rather than varying through the day and the seasons.</p>
+        <p>FLORIS is a steady engineering model: it predicts time-averaged wakes in seconds and is widely used for layout design and control studies, but it does not resolve turbulence or the meandering of real wakes. It also leaves out the slowdown of the wind in front of the whole farm (blockage), the effect of neighbouring wind farms, changes in atmospheric stability, and losses from cables, transformers, and downtime. Turbulence intensity and shear are taken as one value for each wind speed rather than varying through the day and the seasons.</p>
         <details>
             <summary>Technical details</summary>
-            <p>Precomputation: <a href="https://github.com/vinzentbohland/vinzentbohland.github.io/tree/main/farm/tools">farm/tools</a>. <code>farm_precompute.py</code> runs FLORIS for the maps (every 1° of wind direction at 6, 9 and 12 m/s), the three-turbine row (625 yaw combinations) and the energy calculation, and records the inputs FLORIS's wake models receive for every turbine; <code>farm_steer_opt.py</code> runs the farm-wide yaw optimisation. <code>validate.py</code> checks the map formula against FLORIS's own flow plane: the largest difference is below 10<sup>−12</sup> m/s, and the browser code agrees with the Python version to within 10<sup>−7</sup> m/s.</p>
+            <p>Precomputation: <a href="https://github.com/vinzentbohland/vinzentbohland.github.io/tree/main/farm/tools">farm/tools</a>. <code>farm_precompute.py</code> runs FLORIS for the maps (every 1° of wind direction at 6, 9, and 12 m/s), the three-turbine row (625 yaw combinations), and the energy calculation, and records the inputs FLORIS's wake models receive for every turbine; <code>farm_steer_opt.py</code> runs the farm-wide yaw optimisation. <code>validate.py</code> checks the map formula against FLORIS's own flow plane: the largest difference is below 10<sup>−12</sup> m/s, and the browser code agrees with the Python version to within 10<sup>−7</sup> m/s.</p>
         </details>
     </section>
 
     <section>
         <h2>Credits</h2>
-        <p class="meta">Wake model: <a href="https://github.com/NREL/floris">FLORIS</a> 4.7 by NREL (<a href="farm/LICENSE-FLORIS.txt">BSD 3-Clause License</a>); the map drawing in this page ports its Gauss wake formulas. Layout, site boundary and wind resource: <a href="https://github.com/IEAWindSystems/IEA-Wind-740-10-ROWP">IEA Wind 740-10-MW Reference Offshore Wind Plants</a> (<a href="farm/LICENSE-IEA-Wind-740-10-ROWP.txt">Apache License 2.0</a>); Kainz, Quick, Souza de Alencar, Sanchez Perez Moreno, Dykes, Bay, Zaaijer and Bortolotti (2024), <a href="https://www.nlr.gov/docs/fy24osti/87923.pdf">IEA Wind TCP Task 55: The IEA Wind 740-10-MW Reference Offshore Wind Plants</a>, NREL/TP-5000-87923. Turbine: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a> (<a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>); Gaertner et al. (2020), NREL/TP-5000-75698. Wake models: Bastankhah and Porté-Agel (2014, 2016), Niayifar and Porté-Agel (2016), Crespo and Hernández (1996), King et al. (2021, Wind Energy Science 6, 701–714); yaw optimiser: Fleming et al. (2022, Journal of Physics: Conference Series 2265, 032109). TurbOPark: Nygaard et al. (2020, Journal of Physics: Conference Series 1618) and Pedersen et al. (2022, Journal of Physics: Conference Series 2265, 022063). Model comparison: Fischereit et al. (2022, <a href="https://wes.copernicus.org/articles/7/1069/2022/">Wind Energy Science 7, 1069–1091</a>).</p>
+        <p class="meta">Wake model: <a href="https://github.com/NREL/floris">FLORIS</a> 4.7 by NREL (<a href="farm/LICENSE-FLORIS.txt">BSD 3-Clause License</a>); the map drawing in this page ports its Gauss wake formulas. Layout, site boundary, and wind resource: <a href="https://github.com/IEAWindSystems/IEA-Wind-740-10-ROWP">IEA Wind 740-10-MW Reference Offshore Wind Plants</a> (<a href="farm/LICENSE-IEA-Wind-740-10-ROWP.txt">Apache License 2.0</a>); Kainz, Quick, Souza de Alencar, Sanchez Perez Moreno, Dykes, Bay, Zaaijer, and Bortolotti (2024), <a href="https://www.nlr.gov/docs/fy24osti/87923.pdf">IEA Wind TCP Task 55: The IEA Wind 740-10-MW Reference Offshore Wind Plants</a>, NREL/TP-5000-87923. Turbine: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a> (<a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>); Gaertner et al. (2020), NREL/TP-5000-75698. Wake models: Bastankhah and Porté-Agel (2014, 2016), Niayifar and Porté-Agel (2016), Crespo and Hernández (1996), and King et al. (2021, Wind Energy Science 6, 701–714); yaw optimiser: Fleming et al. (2022, Journal of Physics: Conference Series 2265, 032109). TurbOPark: Nygaard et al. (2020, Journal of Physics: Conference Series 1618) and Pedersen et al. (2022, Journal of Physics: Conference Series 2265, 022063). Model comparison: Fischereit et al. (2022, <a href="https://wes.copernicus.org/articles/7/1069/2022/">Wind Energy Science 7, 1069–1091</a>).</p>
     </section>
 </main>
 
 <footer class="site-foot">
     <div class="wrap">
-        <nav aria-label="Footer"><a href="/">Home</a> · <a href="/turbine.html">3D Model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/controller.html">Controller</a> · <a href="/farm.html">Farm</a> · <a href="/blade.html">Blade</a> · <a href="/privacy.html">Privacy</a></nav>
+        <nav aria-label="Footer"><a href="/">Home</a> · <a href="/turbine.html">3D model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/controller.html">Controller</a> · <a href="/farm.html">Farm</a> · <a href="/blade.html">Blade</a> · <a href="/privacy.html">Privacy</a></nav>
         <p>No cookies, no tracking.</p>
     </div>
 </footer>
