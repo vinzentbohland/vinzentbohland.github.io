@@ -15,11 +15,11 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://vinzentbohland.github.io/">
     <meta property="og:title" content="Vinzent Bohland">
-    <meta property="og:description" content="PhD student in wind energy at DTU, working on risk-based maintenance planning for wind turbines.">
+    <meta property="og:description" content="PhD fellow in wind energy at DTU, working on risk-based maintenance planning for wind turbines.">
     <meta property="og:image" content="https://vinzentbohland.github.io/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Vinzent Bohland, PhD student in wind energy at DTU">
+    <meta property="og:image:alt" content="Vinzent Bohland, PhD fellow in wind energy at DTU">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -27,7 +27,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
     <div class="site-head-in">
-        <a class="brand" href="/" aria-current="page"><img src="/favicon.svg" alt="" width="28" height="28"><span>Vinzent Bohland</span></a>
+        <a class="brand" href="/" aria-current="page" aria-label="Vinzent Bohland, home"><img src="/favicon.svg" alt="VB monogram logo" width="28" height="28"><span>Vinzent Bohland</span></a>
         <nav class="site-nav" aria-label="Main">
             <a href="/turbine.html">3D model</a>
             <a href="/turbine-simulation.html">Simulation</a>
@@ -40,7 +40,7 @@
 
 <header class="hero">
     <div class="wrap">
-        <p class="eyebrow">PhD student at DTU · Copenhagen</p>
+        <p class="eyebrow">PhD fellow at DTU · Copenhagen</p>
         <h1>Vinzent Bohland</h1>
         <p class="lead">I research when wind turbine components should be inspected or repaired, so that turbines keep running reliably without unnecessary maintenance or downtime. I'm an electrical engineer and spent several years in manufacturing at Bosch before that.</p>
         <div class="hero-actions">
@@ -54,18 +54,18 @@
 <main id="main" class="flow">
     <section id="glance" aria-label="At a glance">
         <ul class="facts">
-            <li><b>Now</b>Marie Skłodowska-Curie PhD fellow at DTU Wind and Energy Systems</li>
-            <li><b>Research</b>Risk-based maintenance planning for wind turbine components</li>
-            <li><b>Before</b>Production planning and root-cause analysis at Bosch</li>
+            <li><b>Now:</b> Marie Skłodowska-Curie PhD fellow at DTU Wind and Energy Systems</li>
+            <li><b>Research:</b> Risk-based maintenance planning for wind turbine components</li>
+            <li><b>Before:</b> Production planning and root-cause analysis at Bosch</li>
         </ul>
     </section>
 
     <section id="research">
         <span class="eyebrow">Research</span>
         <h2>What I work on</h2>
-        <p>Since November 2026 I have been a PhD fellow at <a href="https://wind.dtu.dk/">DTU Wind and Energy Systems</a> in Denmark, in the EU doctoral network <a href="https://www.met2adapt.eu/research/">Met2Adapt</a>. My project is called <em>Risk-based Maintenance Planning for Wind Turbine Components</em>.</p>
-        <p>The question is simple to ask and hard to answer: when is the right time to inspect or repair a component? Too early wastes money and downtime, too late risks a failure. I combine probabilistic models of how components degrade with data from turbines in operation to find a good balance. I start with failures at the blade root and in the drivetrain bearings.</p>
-        <p>The project runs together with the wind farm operator NADARA, with research stays at ETH Zurich and in Portugal planned for 2027.</p>
+        <p>Since November 2026, I have been a PhD fellow at <a href="https://wind.dtu.dk/">DTU Wind and Energy Systems</a> in Denmark, in the EU doctoral network <a href="https://www.met2adapt.eu/research/">Met2Adapt</a>. My project is called <em>Risk-based Maintenance Planning for Wind Turbine Components</em>.</p>
+        <p>Deciding when to inspect or repair a component is harder than it sounds. Too early wastes money and downtime; too late risks a failure. I combine probabilistic models of how components degrade with data from turbines in operation to find a good balance. I start with failures at the blade root and in the drivetrain bearings.</p>
+        <p>Research stays at ETH Zurich and in Portugal are planned for 2027.</p>
     </section>
 
     <section id="turbine">
@@ -73,43 +73,43 @@
         <h2>Explore a 15 MW wind turbine</h2>
         <p>Five interactive pages about the IEA Wind 15-MW reference turbine, an openly published offshore turbine design that researchers use as a common baseline: on its own, in wind and waves, steered by its controller, in a wind farm, and inside one of its blades.</p>
         <div class="cards wide">
-            <a class="card" href="/turbine.html">
-                <img src="/img/card-3d-model.webp" alt="" width="800" height="500" loading="lazy">
+            <a class="card" href="/turbine.html" aria-labelledby="card-3d-title" aria-describedby="card-3d-desc">
+                <img src="/img/card-3d-model.webp" alt="Front view of the 3D model of the IEA Wind 15-MW turbine: white tower and three blades against a pale blue sky" width="800" height="500" loading="lazy">
                 <div class="card-body">
-                    <h3>The turbine in 3D</h3>
-                    <p>Rotate and zoom an accurate model built from the turbine's official geometry: 240 m rotor, 150 m hub height.</p>
+                    <h3 id="card-3d-title">The turbine in 3D</h3>
+                    <p id="card-3d-desc">Rotate and zoom an accurate model built from the turbine's official geometry: 240 m rotor, 150 m hub height.</p>
                     <span class="more">Open 3D model →</span>
                 </div>
             </a>
-            <a class="card" href="/turbine-simulation.html">
-                <img src="/img/card-simulation.webp" alt="" width="800" height="500" loading="lazy">
+            <a class="card" href="/turbine-simulation.html" aria-labelledby="card-sim-title" aria-describedby="card-sim-desc">
+                <img src="/img/card-simulation.webp" alt="The 15 MW turbine standing in the sea, as animated in the OpenFAST simulation replay" width="800" height="500" loading="lazy">
                 <div class="card-body">
-                    <h3>The turbine in wind and waves</h3>
-                    <p>Replay OpenFAST simulations in 3D and see how power, vibrations and fatigue loads change with the wind.</p>
+                    <h3 id="card-sim-title">The turbine in wind and waves</h3>
+                    <p id="card-sim-desc">Replay OpenFAST simulations in 3D and see how power, vibrations, and fatigue loads change with the wind.</p>
                     <span class="more">Open simulation →</span>
                 </div>
             </a>
-            <a class="card" href="/controller.html">
-                <img src="/img/card-controller.webp" alt="" width="800" height="500" loading="lazy">
+            <a class="card" href="/controller.html" aria-labelledby="card-ctrl-title" aria-describedby="card-ctrl-desc">
+                <img src="/img/card-controller.webp" alt="Three time series after a sudden step in wind speed, swinging and settling as the controller responds" width="800" height="500" loading="lazy">
                 <div class="card-body">
-                    <h3>The turbine's controller</h3>
-                    <p>Watch the controller catch sudden gusts, see why its tuning matters, and trade a little energy for lower loads.</p>
+                    <h3 id="card-ctrl-title">The turbine's controller</h3>
+                    <p id="card-ctrl-desc">Watch the controller catch sudden gusts, see why its tuning matters, and trade a little energy for lower loads.</p>
                     <span class="more">Open controller →</span>
                 </div>
             </a>
-            <a class="card" href="/farm.html">
-                <img src="/img/card-farm.webp" alt="" width="800" height="500" loading="lazy">
+            <a class="card" href="/farm.html" aria-labelledby="card-farm-title" aria-describedby="card-farm-desc">
+                <img src="/img/card-farm.webp" alt="Top-down map of a wind farm, each turbine trailing a blue wake streak downwind, inside a dashed site boundary" width="800" height="500" loading="lazy">
                 <div class="card-body">
-                    <h3>The turbine in a wind farm</h3>
-                    <p>Turn the wind over 74 turbines and see their wakes, steer them by yawing, and add up a year of energy.</p>
+                    <h3 id="card-farm-title">The turbine in a wind farm</h3>
+                    <p id="card-farm-desc">Turn the wind over 74 turbines and see their wakes, steer them by yawing, and add up a year of energy.</p>
                     <span class="more">Open farm →</span>
                 </div>
             </a>
-            <a class="card" href="/blade.html">
-                <img src="/img/card-blade.webp" alt="" width="800" height="500" loading="lazy">
+            <a class="card" href="/blade.html" aria-labelledby="card-blade-title" aria-describedby="card-blade-desc">
+                <img src="/img/card-blade.webp" alt="Cross-section of the composite blade: carbon spar caps, two shear webs, glass skins, and labelled leading and trailing edges" width="800" height="500" loading="lazy">
                 <div class="card-body">
-                    <h3>Inside a blade</h3>
-                    <p>A finite element model of the 117 m composite blade: carbon spar caps, strains under extreme loads, and where its skin buckles.</p>
+                    <h3 id="card-blade-title">Inside a blade</h3>
+                    <p id="card-blade-desc">A finite element model of the 117 m composite blade: carbon spar caps, strains under extreme loads, and where its skin buckles.</p>
                     <span class="more">Open blade →</span>
                 </div>
             </a>
@@ -129,7 +129,7 @@
     <section id="interests">
         <span class="eyebrow">Outside work</span>
         <h2>When I'm not at my desk</h2>
-        <p>You'll find me rock climbing, cycling or skiing, or tinkering with small programming projects. I'm also learning Danish.</p>
+        <p>You'll find me rock climbing, cycling, or skiing. Beyond the browser experiments above, I like tinkering with small programming projects, and I'm also learning Danish.</p>
     </section>
 
     <section id="contact">
@@ -146,7 +146,7 @@
 
 <footer class="site-foot">
     <div class="wrap">
-        <nav aria-label="Footer"><a href="/">Home</a> · <a href="/turbine.html">3D Model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/controller.html">Controller</a> · <a href="/farm.html">Farm</a> · <a href="/blade.html">Blade</a> · <a href="/privacy.html">Privacy</a></nav>
+        <nav aria-label="Footer"><a href="/">Home</a> · <a href="/turbine.html">3D model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/controller.html">Controller</a> · <a href="/farm.html">Farm</a> · <a href="/blade.html">Blade</a> · <a href="/privacy.html">Privacy</a></nav>
         <p>No cookies, no tracking.</p>
     </div>
 </footer>
