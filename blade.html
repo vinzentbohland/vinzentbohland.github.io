@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What is inside a 117 m wind turbine blade? | Vinzent Bohland</title>
+    <meta name="description" content="A composite finite element model of the IEA 15 MW blade built from its official layup: carbon spar caps, foam sandwich panels, strains under the extreme loads from OpenFAST, and linear buckling, computed with CalculiX.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#1d2733" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d1116" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="canonical" href="https://vinzentbohland.github.io/blade.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vinzentbohland.github.io/blade.html">
+    <meta property="og:title" content="What is inside a 117 m wind turbine blade?">
+    <meta property="og:description" content="Composite layup, strains under extreme loads and buckling of the IEA 15 MW blade, from a finite element model built on the official layup.">
+    <meta property="og:image" content="https://vinzentbohland.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Vinzent Bohland, PhD student in wind energy at DTU">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="blade/blade.min.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+    <div class="site-head-in">
+        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28"><span>Vinzent Bohland</span></a>
+        <nav class="site-nav" aria-label="Main">
+            <a href="/turbine.html">3D model</a>
+            <a href="/turbine-simulation.html">Simulation</a>
+            <a href="/controller.html">Controller</a>
+            <a href="/farm.html">Farm</a>
+            <a href="/blade.html" aria-current="page">Blade</a>
+        </nav>
+    </div>
+</header>
+
+<header class="hero hero-sm">
+    <div class="wrap">
+        <p class="eyebrow">Blade structure · composite finite element model</p>
+        <h1>What is inside a 117 m blade?</h1>
+        <p class="lead">A wind turbine blade is a hollow shell of glass and carbon fibre, glued around two shear webs. This page builds the IEA 15 MW reference blade from its published layup into a finite element model, then loads it with the most extreme moments from the OpenFAST simulations on this site: how far it bends, where the material is stretched and squeezed hardest, and when its thin skin would buckle.</p>
+        <ul class="toc" aria-label="On this page">
+            <li><a href="#layup">Layup</a></li>
+            <li><a href="#strain">Extreme loads</a></li>
+            <li><a href="#buckling">Buckling</a></li>
+            <li><a href="#check">Checks</a></li>
+            <li><a href="#method">Method</a></li>
+        </ul>
+    </div>
+</header>
+
+<main id="main" class="flow">
+    <section id="viewer" aria-label="3D blade model">
+        <div class="sim-controls wide">
+            <div class="sim-group"><span id="view-label">Show</span>
+                <div class="seg" id="view-seg" role="group" aria-labelledby="view-label">
+                    <button type="button" data-v="layup" aria-pressed="true">Layup</button>
+                    <button type="button" data-v="strain" aria-pressed="false">Strain</button>
+                    <button type="button" data-v="buckle" aria-pressed="false">Buckling mode</button>
+                </div>
+            </div>
+            <div class="sim-group" id="case-group" hidden><span id="case-label">Load case</span>
+                <div class="seg" id="case-seg" role="group" aria-labelledby="case-label">
+                    <button type="button" data-c="U12" aria-pressed="true">12 m/s turbulence</button>
+                    <button type="button" data-c="ECD" aria-pressed="false">Extreme gust</button>
+                    <button type="button" data-c="PARK" aria-pressed="false">Parked storm</button>
+                </div>
+            </div>
+            <label class="farm-check" id="deform-label" hidden><input type="checkbox" id="deform" checked> Bend at true scale</label>
+        </div>
+        <div class="sim-stage wide">
+            <canvas id="blade-canvas" class="turbine-viewer blade-viewer" aria-label="3D finite element model of the 117 m IEA 15 MW blade. Depending on the selection it is coloured by material, by spanwise strain under an extreme load, or shows the first buckling mode."></canvas>
+            <p class="sim-status" data-status role="status">Loading the blade model…</p>
+            <div class="farm-scale blade-legend farm-legend" id="blade-legend" aria-live="polite"></div>
+        </div>
+        <p class="meta wide">Drag to rotate, scroll or pinch to zoom. The root (left) is where the blade bolts onto the hub; the ring marks the cross-section shown below. <span id="case-desc"></span></p>
+    </section>
+
+    <section id="layup">
+        <span class="eyebrow">Composite layup · windIO ontology</span>
+        <h2>What is a blade made of?</h2>
+        <p>Seen from outside, the blade is a smooth aerodynamic shape. Structurally it works like a box girder. Along the suction and pressure sides run two spar caps, strips of carbon fibre laminate up to 9 cm thick and 90 cm wide, that carry most of the bending. Two shear webs join them inside the blade and close the box. The rest of the skin is a sandwich: thin glass-fibre laminates on either side of a lightweight foam core, which keeps the aerodynamic shape without adding much mass. Unidirectional glass strips stiffen the leading and trailing edges against edgewise bending, from the blade's own weight as it turns. Near the root the blade becomes a thick glass-fibre tube that carries all the loads into the bolted joint at the hub.</p>
+        <div class="sim-controls wide">
+            <label class="sim-range">Position along the blade <input type="range" id="sec-range" min="0.02" max="0.97" step="0.01" value="0.25"> <output id="sec-out">25 %</output></label>
+            <label class="sim-range blade-exag">Thickness drawn × <input type="range" id="sec-exag" min="1" max="8" step="1" value="3"></label>
+        </div>
+        <div class="farm-mapgrid wide">
+            <figure class="farm-fig">
+                <figcaption>Cross-section <span class="fig-num" id="sec-z"></span></figcaption>
+                <canvas id="sec-canvas" class="blade-section" role="img" aria-label="Cross-section of the blade at the chosen position, with the laminate drawn inward from the outer surface: carbon spar caps on both sides, foam sandwich panels, glass reinforcement at the edges, and the two shear webs."></canvas>
+            </figure>
+            <ul class="stats blade-stats">
+                <li><b>Chord</b><span id="sec-chord">–</span></li>
+                <li><b>Thickness</b><span id="sec-depth">–</span></li>
+                <li><b>Spar cap</b><span id="sec-cap">–</span><small class="meta">carbon laminate</small></li>
+                <li><b>Skins</b><span id="sec-skin">–</span><small class="meta">glass, inside + outside</small></li>
+            </ul>
+        </div>
+        <p class="meta wide"><span class="key" style="background:var(--ink)"></span>carbon <span class="key key-3"></span>unidirectional glass <span class="key key-2"></span>foam core <span class="key" style="background:#c3cad1"></span>glass skins (triaxial, biaxial in the webs). The laminate is drawn thicker than it is (slider) so that the thin skins stay visible.</p>
+        <details>
+            <summary>Technical details</summary>
+            <p>The geometry and layup come from the turbine's official windIO ontology file (<code>WT_Ontology/IEA-15-240-RWT.yaml</code>): chord, twist, relative thickness and the FFA-W3 airfoil family for the outer shape, and for the structure 11 layers along the outer surface (gelcoat, triaxial skins inside and outside, carbon spar caps, unidirectional glass at the leading and trailing edges, foam fillers) plus the two webs (biaxial glass around foam). Each layer is given as a thickness along the span and a start and end position along the section perimeter. The model lumps these into three plies at every point: the outer skin, the "core" level (spar cap, edge reinforcement or foam, mixed by how much of an element each layer covers) and the inner skin. Mixed plies get thickness-weighted stiffnesses, which conserves mass and in-plane stiffness. Materials are orthotropic with the windIO constants, fibre direction along the span. The flatback trailing edges of the thick inboard airfoils are closed over the last 8 % of the chord.</p>
+        </details>
+    </section>
+
+    <section id="strain">
+        <span class="eyebrow">Static analysis · extreme loads from OpenFAST</span>
+        <h2>How hard is the blade pushed?</h2>
+        <p id="strain-text">Three moments from the simulations on this site load the model: the largest flapwise bending moment in ten minutes of turbulent wind at 12 m/s, the peak of the extreme gust with direction change (IEC load case 1.4), and the strongest moment on the parked rotor in the 50-year storm (case 6.1). For each, the model gets the blade's internal forces from OpenFAST at that instant, along the whole span, including aerodynamic, gravity and inertial loads. Select <button type="button" class="link-btn" data-show="strain:U12">Strain</button> above to see the result in 3D.</p>
+        <ul class="stats stats-4 wide">
+            <li><b>Tip deflection</b><span id="st-tip">–</span><small class="meta" id="st-tip-of"></small></li>
+            <li><b>Root bending moment</b><span id="st-root">–</span><small class="meta">from OpenFAST</small></li>
+            <li><b>Peak tension</b><span id="st-tens">–</span><small class="meta" id="st-tens-at"></small></li>
+            <li><b>Peak compression</b><span id="st-comp">–</span><small class="meta" id="st-comp-at"></small></li>
+        </ul>
+        <figure class="farm-fig wide">
+            <figcaption>Largest tension and compression along the blade</figcaption>
+            <canvas id="strain-chart" class="farm-chart" role="img" aria-label="Largest tensile and compressive spanwise strain on the outer surface of the blade against distance from the root, for the three load cases."></canvas>
+        </figure>
+        <p class="meta wide"><span class="key key-1"></span>12 m/s turbulence <span class="key key-2"></span>extreme gust <span class="key key-3"></span>parked storm. Upper curves: tension (pressure side when the blade bends downwind), lower curves: compression. The selected case is drawn bold.</p>
+        <p>In the 12 m/s case the moment at the root reaches 81 MN m, and the tip moves 21.2 m downwind, 18 % of the blade length. The highest strains are not at the root, where the tube is thick, but between about 15 and 30 m from it, where the blade is widest and the spar caps take over: up to 0.31 % tension on the pressure side and 0.35 % compression on the suction side, at the front edge of the spar cap. The carbon in the windIO material table fails at about 1.35 % in tension and 0.91 % in compression, so even this extreme moment uses a bit more than a third of the compressive strength, before any safety factors. A design check would divide the strength by material factors and multiply the load by a load factor (1.35 in IEC 61400-1 for these cases), which takes most of that margin. The extreme gust bends the blade about two thirds as much. In the parked storm the blades are feathered and the wind hits them edge-on; at the instant shown the blade is nearly horizontal, and most of its 23 MN m comes from its own weight.</p>
+        <details>
+            <summary>Technical details</summary>
+            <p id="strain-details">Loads: ElastoDyn section forces and moments of blade 1 (outputs <code>FLxNT</code>, <code>FLyNT</code>, <code>FLz</code>, <code>MLz</code>, blade frame without twist) at the 50 blade nodes and the root, at the instant of the largest root bending moment. The jump of the section force over each ElastoDyn segment is the external load on it (aerodynamics, gravity, centrifugal and other inertial forces); it is spread over the outer-surface nodes between the two webs, and the torsion jump is applied as a shear flow around the section. The model's root reactions reproduce OpenFAST's root forces exactly and its root bending moments within 0.5 %. Strains are the spanwise component of the strain tensor on the outer surface, the usual design quantity for laminates. The analysis is linear and static: no geometric stiffening, no dynamics beyond the inertial loads OpenFAST already includes, and the loads are characteristic values from one simulation, without the partial safety factors of a design check.</p>
+        </details>
+    </section>
+
+    <section id="buckling">
+        <span class="eyebrow">Linear buckling · eigenvalue analysis</span>
+        <h2>When would the skin buckle?</h2>
+        <p id="bk-text">Thin shells under compression do not fail by crushing first; they buckle, suddenly bulging sideways. A linear buckling analysis asks by which factor a load would have to be multiplied for that to happen. Select <button type="button" class="link-btn" data-show="buckle:U12">Buckling mode</button> above to see where it happens.</p>
+        <ul class="stats wide">
+            <li><b>Buckling load factor</b><span id="bk-lam">–</span><small class="meta">selected load case</small></li>
+            <li><b>Where</b><span class="blade-where" id="bk-at">–</span></li>
+        </ul>
+        <div class="table-wrap wide">
+            <table class="sim-table">
+                <thead><tr><th>Load case</th><th>Root moment</th><th>Tip deflection (OpenFAST)</th><th>Peak strain</th><th>Buckling factor</th><th>First buckling mode</th></tr></thead>
+                <tbody id="bk-table"></tbody>
+            </table>
+        </div>
+        <p id="bk-text-2">All three cases give the same picture. The first buckling mode is a ripple in the suction-side skin between the trailing edge and the rear web, in the outer 15 % of the blade, and it appears at a small fraction of the load: 8 % of the 12 m/s moment, 12 % of the gust and 28 % of the parked storm. That is not a numerical artefact. The published layup has no foam core there: outboard of 85 % of the span the skin is 3–4 mm of glass and gelcoat, and the panel between the trailing edge and the rear web is 0.9–1.4 m wide. A flat plate of those dimensions buckles at a compressive strain of 20–50 millionths, while the bending of the blade puts about 800 millionths there; the curved, orthotropic panel in the model does somewhat better, but not ten times better. A real blade has sandwich core in these panels; the reference layup simply does not include it, and checking it is part of what a detailed design adds.</p>
+        <div class="table-wrap wide" id="bk-region-wrap" hidden>
+            <table class="sim-table">
+                <thead><tr><th>Part of the blade</th><th>Lowest buckling factor</th><th>Where</th></tr></thead>
+                <tbody id="bk-region"></tbody>
+            </table>
+        </div>
+        <p id="bk-text-3">For the 12 m/s case the search was repeated around five load levels, from 3 % to 150 % of the load, and every mode found was sorted by the part of the blade it sits in (table above; the last 3 m at the tip, where the shell closes, are left out). Every mode below a factor of 0.37 is in the suction-side trailing-edge panel. The suction-side spar cap, which carries the largest compression, and the shear webs showed no mode up to the end of the scan at about 1.6. The search samples eight modes around each level, so the table is a map of the spectrum rather than a complete list.</p>
+        <details>
+            <summary>Technical details</summary>
+            <p id="bk-details">Linear (eigenvalue) buckling with CalculiX <code>*BUCKLE</code> on the stress state of the static analysis. CalculiX's eigenvalue solver (ARPACK in buckling mode) searches around a fixed shift of 1, so it returns the factors closest to 1 rather than the lowest. The load is therefore scaled down until the lowest factors sit just above 1, and the reported factor is the scaled one times the scale; repeating this at several scales maps the spectrum region by region. Linear buckling ignores imperfections and the large deflection before buckling, so it is an upper bound on the real buckling load of a perfect structure; design codes apply knock-down and safety factors on top.</p>
+        </details>
+    </section>
+
+    <section id="check">
+        <span class="eyebrow">Verification</span>
+        <h2>Can the model be trusted?</h2>
+        <p>The windIO file also contains official beam properties of the blade (mass, bending and torsion stiffness along the span), which the IEA team derived from the same layup. The finite element model does not use them. Comparing the two is a check of the geometry, the layup mapping and the materials.</p>
+        <div class="table-wrap wide">
+            <table class="sim-table">
+                <thead><tr><th>Quantity</th><th>This model</th><th>Reference</th><th>Difference</th></tr></thead>
+                <tbody id="val-table"></tbody>
+            </table>
+        </div>
+        <p>Mass, the first flapwise frequency and the tip deflection under the same moments agree within 0.5 %, the sag under the blade's own weight within 3.2 %. These depend mostly on the spar caps. The edgewise frequencies come out 9–13 % lower than the beam reference: edgewise stiffness depends on the trailing-edge region, where the model closes the flatback airfoils and thins the laminate near the sharp edge. OpenFAST's tip deflection at the same instant is 8 % smaller than both: ElastoDyn describes the blade with only two flapwise mode shapes, which makes it slightly too stiff, and it ignores the blade's prebend.</p>
+    </section>
+
+    <section id="method">
+        <span class="eyebrow">Method</span>
+        <h2>How was the model built?</h2>
+        <p>Everything is open source and runs on a laptop-sized machine: a Python script reads the windIO file and writes the mesh, CalculiX 2.24 solves it (each analysis takes one to three minutes on four cores), and OpenFAST 4.2.1 provides the loads. The results are indicative. The model is a careful but simplified reading of a reference design, not a certified structural analysis: no adhesive joints, root bolts or ply drops, no partial safety factors, no fatigue, one simulation per load case.</p>
+        <div class="table-wrap wide">
+            <table class="sim-table blade-method">
+                <thead><tr><th>Item</th><th>Choice</th></tr></thead>
+                <tbody>
+                    <tr><td>Mesh</td><td>130 sections along the span, 60 elements around each, 2 × 4 elements across the webs; 26,232 20-node solid elements (C3D20R) in three layers through the laminate, 134,518 nodes</td></tr>
+                    <tr><td>Materials</td><td>6 windIO materials (gelcoat, triaxial / biaxial / unidirectional glass, unidirectional carbon, foam), orthotropic, mixed into 60 ply types</td></tr>
+                    <tr><td>Supports</td><td>Root section fixed (rigid hub and pitch bearing)</td></tr>
+                    <tr><td>Loads</td><td>OpenFAST section forces of blade 1 at one instant per case (above)</td></tr>
+                    <tr><td>Analyses</td><td>Linear static, natural frequencies, linear buckling</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <details>
+            <summary>Technical details</summary>
+            <p>Scripts: <a href="https://github.com/vinzentbohland/vinzentbohland.github.io/tree/main/blade/tools">blade/tools</a>. <code>build_fem.py</code> builds the mesh and layup from the windIO file; <code>run_load_cases.sh</code> and <code>add_section_loads.py</code> re-run the three OpenFAST cases of the Simulation page with section-load outputs; <code>fem_loads.py</code> turns them into nodal loads; <code>run_fem.py</code> runs CalculiX; <code>beam_check.py</code> computes the reference frequencies; <code>fem_export.py</code> writes the data for this page. The model was first built from composite shell elements (S8R), which CalculiX expands internally into one solid element per ply and joins at changes of thickness or direction with rigid "knots". That version matched the reference stiffness as well, but the knots made the buckling results hard to trust, so all results here come from a layered solid model with the same layup and shared nodes, where the webs are tied to the inner skin. Near the closed trailing edge the laminate is limited to 45 % of the local section depth so that the two skins cannot overlap, and the webs stop at 96 % of the span instead of 97.5 %, where the section becomes too thin for them.</p>
+        </details>
+    </section>
+
+    <section>
+        <h2>Credits</h2>
+        <p class="meta">Blade: <a href="https://github.com/IEAWindSystems/IEA-15-240-RWT">IEA Wind 15-MW Reference Wind Turbine</a> (<a href="turbine/LICENSE-IEA-15-240-RWT.txt">Apache License 2.0</a>), windIO ontology file; Gaertner et al. (2020), NREL/TP-5000-75698. Finite elements: <a href="http://www.calculix.de/">CalculiX</a> 2.24 by Guido Dhondt (GPL, used as a program; no CalculiX code is part of this site). Loads: <a href="https://github.com/OpenFAST/openfast">OpenFAST</a> 4.2.1 and TurbSim with <a href="https://github.com/NREL/ROSCO">ROSCO</a> 2.10. 3D view: <a href="https://threejs.org/">three.js</a> (<a href="turbine/sim/LICENSE-three.txt">MIT</a>), self-hosted.</p>
+    </section>
+</main>
+
+<footer class="site-foot">
+    <div class="wrap">
+        <nav aria-label="Footer"><a href="/">Home</a> · <a href="/turbine.html">3D Model</a> · <a href="/turbine-simulation.html">Simulation</a> · <a href="/controller.html">Controller</a> · <a href="/farm.html">Farm</a> · <a href="/blade.html">Blade</a> · <a href="/privacy.html">Privacy</a></nav>
+        <p>No cookies, no tracking.</p>
+    </div>
+</footer>
+</body>
+</html>
