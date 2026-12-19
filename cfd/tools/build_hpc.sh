@@ -6,7 +6,7 @@
 set -euo pipefail
 CFD_ROOT=${CFD_ROOT:-$HOME/cfd}
 SGF_COMMIT=${SGF_COMMIT:-14b94f9}       # tested 2026-12-19
-IEA_COMMIT=${IEA_COMMIT:-main}
+IEA_COMMIT=${IEA_COMMIT:-28ae083}
 JOBS=${JOBS:-4}
 mkdir -p "$CFD_ROOT" && cd "$CFD_ROOT"
 
@@ -23,10 +23,11 @@ if [ ! -d "$MAMBA_ROOT_PREFIX/envs/cfd" ]; then
     "openfast=4.2" openmpi openmpi-mpicxx openmpi-mpifort ucx \
     cxx-compiler fortran-compiler cmake make \
     "libnetcdf=*=mpi_openmpi*" "hdf5=*=mpi_openmpi*" "netcdf4=*=mpi_openmpi*" \
-    numpy scipy matplotlib scikit-image
+    numpy scipy matplotlib scikit-image pip
 fi
 micromamba activate cfd
-pip install -q "openfast_io<5"
+micromamba install -y -q -n cfd -c conda-forge pip >/dev/null
+python -m pip install -q "openfast_io<5"
 
 # 2) sources
 [ -d kynema-sgf ] || git clone --recursive https://github.com/Exawind/amr-wind.git kynema-sgf
