@@ -347,7 +347,7 @@ details p { color: var(--ink); }
 .blade-section { display: block; width: 100%; height: 300px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .blade-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .blade-where { font-size: 1rem !important; white-space: normal !important; }
-.blade-exag { flex: 0 1 14rem; }
+.blade-exag { flex: 0 1 17rem; white-space: nowrap; }
 .link-btn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .sim-controls [hidden] { display: none !important; }
 .blade-method td { white-space: normal; }

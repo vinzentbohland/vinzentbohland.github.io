@@ -324,7 +324,8 @@ async function main() {
     const [v, c] = b.dataset.show.split(':'); if (c) setCase(c); setView(v); $('#viewer').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   $('#deform').addEventListener('change', e => { S.deform = e.target.checked; updateShape(); request(); });
   const sr = $('#sec-range'); sr.addEventListener('input', () => { S.sec = +sr.value; $('#sec-out').textContent = fmt(S.sec * 100, 0) + ' %'; updateRing(); drawSection(); request(); });
-  $('#sec-exag').addEventListener('input', drawSection);
+  const ex = $('#sec-exag'); ex.addEventListener('input', () => { $('#sec-exag-out').textContent = ex.value + '×'; drawSection(); });
+  $('#sec-exag-out').textContent = ex.value + '×';
   sr.dispatchEvent(new Event('input'));
   fillTables(); setCase('U12'); setView('layup'); drawAll();
   new ResizeObserver(() => drawAll()).observe($('#sec-canvas'));
