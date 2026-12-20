@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every wind turbine in Denmark | Vinzent Bohland</title>
+<meta name="description" content="Interactive map of all 4,872 operating wind turbines in Denmark and those removed since 1977, from the Danish Energy Agency register: 3D models at true scale turning in the modelled wind, measured production, a type catalogue and damage reports.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1d2733" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1116" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://vinzentbohland.github.io/denmark/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vinzentbohland.github.io/denmark/">
+<meta property="og:title" content="Every wind turbine in Denmark, since 1977">
+<meta property="og:description" content="Interactive map of all 4,872 operating wind turbines in Denmark and those removed since 1977, from the Danish Energy Agency register: 3D models at true scale turning in the modelled wind, measured production, a type catalogue and damage reports.">
+<meta property="og:image" content="https://vinzentbohland.github.io/img/og-denmark.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of Denmark with every wind turbine as a coloured dot">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/deck.gl.min.js"></script>
+<script src="vendor/pmtiles.js"></script>
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="brand" href="/" aria-label="Vinzent Bohland, home"><img src="/favicon.svg" alt="VB monogram logo" width="28" height="28"><span>Vinzent Bohland</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/turbine.html">3D model</a>
+      <a href="/turbine-simulation.html">Simulation</a>
+      <a href="/controller.html">Controller</a>
+      <a href="/farm.html">Farm</a>
+      <a href="/blade.html">Blade</a>
+      <a href="/denmark/" aria-current="page">Denmark</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="app-main" style="display:contents"><div id="app">
+  <div id="map">
+    <div id="loading">Loading turbines…</div>
+    <div class="map-ctl" role="toolbar" aria-label="Map options">
+      <button class="ctl" id="b-3d" aria-pressed="false" title="Tilt the map (or drag with the right mouse button / Ctrl)">3D view</button>
+      <button class="ctl" id="b-wind" aria-pressed="true">Wind</button>
+      <button class="ctl" id="b-rep" aria-pressed="true" title="Damage, repair and maintenance reports">Reports</button>
+    </div>
+    <div class="zoom-hint" id="zoom-hint">Zoom in to see the turbines in 3D</div>
+    <div class="timebar" role="group" aria-label="Show the map at a point in time">
+      <button class="ctl" id="t-play" aria-label="Play" title="Play from 1980 to now">▶</button>
+      <input type="range" id="t-year" aria-label="Year">
+      <output id="t-out" aria-live="polite">Now</output>
+      <button class="ctl" id="t-now" title="Back to today's turbines">Now</button>
+      <label class="chk"><input type="checkbox" id="t-ghost"> removed turbines</label>
+    </div>
+  </div>
+  <aside id="panel">
+    <header class="top">
+      <h1><span class="eyebrow-s">Turbine register · since 1977</span>Every wind turbine in Denmark</h1>
+      <nav class="app-tabs" aria-label="Map pages"><a href="./" aria-current="page">Map</a><a href="types.html">Type catalogue</a><a href="reports.html">Reports</a></nav>
+    </header>
+    <div class="sub" role="status"><span id="wind-now">&nbsp;</span><span id="wind-past"></span></div>
+    <div class="search">
+      <input id="q" type="search" autocomplete="off" spellcheck="false"
+        placeholder="Search model, GSRN, municipality, offshore farm…" aria-label="Search">
+      <div id="results" role="listbox"></div>
+    </div>
+
+    <section id="detail" hidden></section>
+
+    <section id="overview">
+      <div class="kpis">
+        <div class="tile"><div class="lbl" id="l-n">Turbines</div><div class="val" id="s-n">–</div></div>
+        <div class="tile"><div class="lbl" id="l-mw">Capacity</div><div class="val" id="s-mw">–</div></div>
+        <div class="tile"><div class="lbl" id="l-age">Median age</div><div class="val" id="s-age">–</div></div>
+      </div>
+      <div class="filter-note" id="filter-note"></div>
+
+      <h2>Filter</h2>
+      <div class="chips" id="f-lineage" role="group" aria-label="Manufacturer"></div>
+      <div class="chips" id="f-place" role="group" aria-label="Location"></div>
+      <div class="range-row">
+        <label>Connected <output id="o-year"></output></label>
+        <div class="dual"><input type="range" id="y0" aria-label="Connected from"><input type="range" id="y1" aria-label="Connected until"></div>
+      </div>
+      <div class="range-row">
+        <label>Rated power at least <output id="o-kw"></output></label>
+        <input type="range" id="kw" min="0" max="12" step="1" value="0" aria-label="Minimum rated power">
+      </div>
+
+      <h2>Colour by</h2>
+      <div class="chips" id="colour" role="group" aria-label="Colour by"></div>
+      <div id="legend"></div>
+
+      <h2>Damage, repairs, maintenance</h2>
+      <div class="muted" id="rep-sum"></div>
+      <div id="rep-latest" class="rep-latest"></div>
+      <a class="more" href="reports.html">All reports, and how they were collected →</a>
+
+      <h2>Capacity connected per year, MW <span class="h2-note" id="years-note">turbines still operating</span></h2>
+      <div id="years"></div>
+
+      <h2>Installed capacity, MW <span class="h2-note">year end, incl. removed</span></h2>
+      <div id="installed"></div>
+
+      <h2>Most common types</h2>
+      <ol class="type-list" id="top-types"></ol>
+      <a class="more" href="types.html">All types in the catalogue →</a>
+    </section>
+
+    <details class="method">
+      <summary>Method, data and limits</summary>
+      <ul>
+        <li><b>Turbines</b> come from the <a href="https://ens.dk/analyser-og-statistik/data-oversigt-over-energisektoren" rel="noopener">Danish Energy Agency's turbine register</a> (release <span id="reg-date">ultimo 11 2026</span>): position, rated power, rotor, hub height, connection and removal dates, monthly production. Removed turbines come from the historical register file (to the end of 2022) and the current file.</li>
+        <li>Values the register lacks or gets implausibly wrong are estimated and marked <b>*</b>: rotor or hub from turbines of the same model (specific power outside 150–700 W/m² counts as implausible); the confidential capacity of test-centre prototypes from their best month of production.</li>
+        <li>About 2,160 micro turbines (22 MW) have no placement and are not drawn, but count in the capacity totals. The register records almost no removals before 1999, so totals before about 2000 are a few percent low.</li>
+        <li>Turbines in a park are metered as one park: their panel shows the park, and capacity factors use the park's capacity in each month.</li>
+        <li><b>Wind</b> is the Open-Meteo forecast (best-match model) at 100 weather sites, fetched hourly by this site. Hub-height wind is interpolated with a power law between the model's 10, 80, 120 and 180 m levels. Rotors stop below cut-in and above cut-out; fixed-speed machines turn at one speed, variable-speed machines follow a tip-speed ratio of 8 up to rated speed. It is a model, not a measurement, and there is deliberately no power estimate.</li>
+        <li><b>3D models</b> are generated from each turbine's hub height and rotor diameter; nacelle shapes are generic per manufacturer family.</li>
+        <li><b>Types</b> are grouped from the register's free-text model names by manufacturer lineage, rotor and rated power. Facts come from manufacturer pages and brochures where linked; spec pages on thewindpower.net are linked, not copied.</li>
+        <li><b>Reports</b> come from news media and operators, each read and linked to its sources (<a href="reports.html#method">method</a>).</li>
+      </ul>
+    </details>
+    <div class="note">
+      Data: Danish Energy Agency (turbine register) · wind: <a href="https://open-meteo.com" rel="noopener">Open-Meteo</a> (CC BY 4.0) · basemap: © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors via Overture Maps · power curves: <a href="https://github.com/wind-python/windpowerlib" rel="noopener">windpowerlib</a> / OpenEnergy Platform. Built with MapLibre GL and deck.gl. Everything loads from this site.
+    </div>
+    <div id="errors" role="alert"></div>
+    <nav class="panel-foot" aria-label="Footer"><a href="/">Home</a><a href="/turbine.html">3D model</a><a href="/turbine-simulation.html">Simulation</a><a href="/controller.html">Controller</a><a href="/farm.html">Farm</a><a href="/blade.html">Blade</a><a href="/privacy.html">Privacy</a></nav>
+  </aside>
+</div></main>
+<div id="tip" class="map-tip" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

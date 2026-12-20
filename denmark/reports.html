@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Damage, repairs and maintenance of Danish wind turbines | Vinzent Bohland</title>
+<meta name="description" content="Reports of damage, repairs and maintenance of Danish wind turbines from news media and operators, each read in its sources and tied to turbines in the Danish Energy Agency register.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1d2733" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1116" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://vinzentbohland.github.io/denmark/reports.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vinzentbohland.github.io/denmark/reports.html">
+<meta property="og:title" content="Damage, repairs and maintenance of Danish wind turbines">
+<meta property="og:description" content="Reports of damage, repairs and maintenance of Danish wind turbines from news media and operators, each read in its sources and tied to turbines in the Danish Energy Agency register.">
+<meta property="og:image" content="https://vinzentbohland.github.io/img/og-denmark.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of Denmark with every wind turbine as a coloured dot">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="reports.css">
+</head>
+<body class="reports">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="brand" href="/" aria-label="Vinzent Bohland, home"><img src="/favicon.svg" alt="VB monogram logo" width="28" height="28"><span>Vinzent Bohland</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/turbine.html">3D model</a>
+      <a href="/turbine-simulation.html">Simulation</a>
+      <a href="/controller.html">Controller</a>
+      <a href="/farm.html">Farm</a>
+      <a href="/blade.html">Blade</a>
+      <a href="/denmark/" aria-current="page">Denmark</a>
+    </nav>
+  </div>
+</header>
+<main class="rep-main" id="main">
+  <header class="top">
+    <h1>Damage, repairs and maintenance</h1>
+    <nav class="app-tabs" aria-label="Map pages"><a href="./">Map</a><a href="types.html">Type catalogue</a><a href="reports.html" aria-current="page">Reports</a></nav>
+  </header>
+  <p class="sub rep-intro" id="intro">&nbsp;</p>
+
+  <div class="kpis rep-hero" id="tiles"></div>
+
+  <section class="rep-chart">
+    <h2>Reports per year <span class="h2-note">by the year the event happened or began</span></h2>
+    <div id="years"></div>
+    <div class="legend-cats" id="kind-legend"></div>
+  </section>
+
+  <div class="rep-tools">
+    <input id="q" type="search" placeholder="Search: place, farm, blade, fire, gearbox…" aria-label="Search reports">
+    <div class="chips" id="f-kind" role="group" aria-label="Kind"></div>
+    <div class="chips" id="f-place" role="group" aria-label="Location"></div>
+    <label class="chk">Component <select id="f-comp"><option value="">all</option></select></label>
+    <label class="chk"><input type="checkbox" id="f-tied"> tied to a turbine in today's register</label>
+  </div>
+  <p class="muted" id="count"></p>
+  <div id="list" class="rep-list"></div>
+
+  <section id="method" class="rep-method">
+    <h2>How the reports were collected</h2>
+    <p><b>What this is.</b> A curated collection of damage, failures, repairs, retrofits, planned maintenance and outages of
+    wind turbines in Denmark, from Danish national and regional news (DR, TV 2 and its regional stations, Ingeniøren, local
+    papers), the trade press, and turbine owners' own announcements. It is not complete: it holds what has been found and
+    checked so far, and dramatic events (fires, collapses, lost blades) are far more likely to make the news than routine
+    repairs. For scale: Ingeniøren's headline in January 2025 spoke of the causes of
+    <a href="https://ing.dk/artikel/brande-og-loebske-vinger-her-er-aarsagerne-til-mere-end-200-vindmoelleulykker" target="_blank" rel="noopener">more than 200 wind turbine accidents</a>
+    (paywalled). If no report is listed for a turbine, that does not mean nothing happened to it.</p>
+    <p><b>How each report is checked.</b> Every entry was read in its sources and written up in our own words, with the
+    facts attributed to whoever stated them (owner, manufacturer, police, investigators). Nothing is added that the sources
+    do not say. Causes are labelled: <i>established</i> (concluded by an investigation or the owner), <i>as reported</i>,
+    <i>preliminary</i>, or <i>unknown</i>. Dates come from the article text; where an article only says "on Friday", the
+    date comes from the article's publication date in its page metadata, and the weekday is checked against it. Every
+    source link was opened and checked; paywalled sources are marked, and only their freely readable part was used.</p>
+    <p><b>How a report is tied to turbines.</b> News rarely gives a turbine's ID (GSRN), so each report says how it was
+    matched to the Danish Energy Agency's register:</p>
+    <ul>
+      <li><b>Identified</b>: the sources do not give the ID, but exactly one register turbine fits what they say (place,
+      age, size, connection date). The reasoning is shown with the report.</li>
+      <li><b>One of several</b>: the report fits several register turbines (e.g. "one of three turbines in a field"); all
+      of them are listed, and each says it is only possibly the one.</li>
+      <li><b>Group</b>: several turbines, all involved.</li>
+      <li><b>Wind farm</b>: an offshore farm; only turbines already connected at the time are linked, and the share
+      involved is given where the sources say (e.g. 87 of 111 turbines).</li>
+      <li><b>Place only</b>: the turbine is not identified, or was destroyed before the register data used here (which
+      covers turbines operating now or de-registered since 2024). The report is shown on the map at the place named in
+      the source, and in the panel of turbines within 3 km, marked as not identified.</li>
+    </ul>
+    <p>The export checks every link automatically and stops on any mismatch: a turbine must exist in the register, must
+    have been connected before the event (this catches a link to a later replacement), and must lie within 3 km of the
+    place named in the source.</p>
+    <p><b>Production.</b> Each turbine's panel on the map also shows its measured monthly production from the register
+    (January 2023 onwards). Turbines in a park are metered together, so for them the park's total is shown. A month with
+    zero production can mean a fault, a repair, curtailment or a metering gap; the register does not say which.</p>
+    <p><b>Adding a report.</b> Reports live in <span class="mono">data/events/events.toml</span>; the format is described
+    at the top of that file. Run <span class="mono">.venv/bin/python -m pipeline.events</span> to check and export.</p>
+    <p class="muted" id="checked"></p>
+  </section>
+<nav class="panel-foot" aria-label="Footer"><a href="/">Home</a><a href="/turbine.html">3D model</a><a href="/turbine-simulation.html">Simulation</a><a href="/controller.html">Controller</a><a href="/farm.html">Farm</a><a href="/blade.html">Blade</a><a href="/privacy.html">Privacy</a></nav>
+</main>
+<div id="errors" role="alert"></div>
+<script type="module" src="reports.js"></script>
+</body>
+</html>
