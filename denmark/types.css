@@ -1,0 +1,33 @@
+body.catalogue { overflow: hidden; }
+.cat-wrap { display: grid; grid-template-columns: 1fr 440px; height: calc(100% - var(--head-h)); }
+.cat-main { overflow-y: auto; padding: 16px 22px 30px; min-width: 0; }
+.cat-table { overflow-x: auto; }
+.cat-main header.top { max-width: 1100px; }
+.cat-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.cat-tools input[type=search] { flex: 1 1 280px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-primary); border-radius: 8px; padding: 7px 10px; font-size: 13.5px; }
+.cat-tools .chips { margin: 0; }
+.chk { font-size: 12.5px; color: var(--text-secondary); display: inline-flex; gap: 6px; align-items: center; }
+table.cat { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.cat th { position: sticky; top: 0; background: var(--surface-0); z-index: 1; cursor: pointer; user-select: none; white-space: nowrap; color: var(--text-secondary); font-weight: 500; padding: 6px; border-bottom: 1px solid var(--strong); text-align: left; }
+table.cat th.r, table.cat td.r { text-align: right; white-space: nowrap; }
+table.cat th[aria-sort="ascending"]::after { content: " ▲"; font-size: 9px; }
+table.cat th[aria-sort="descending"]::after { content: " ▼"; font-size: 9px; }
+table.cat td { padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.cat tbody tr { cursor: pointer; }
+table.cat tbody tr:hover { background: var(--surface-1); }
+table.cat tbody tr[aria-selected="true"] { background: var(--surface-2); }
+.t-name { font-weight: 600; }
+.t-sub { color: var(--text-secondary); font-size: 11.5px; }
+.t-sub i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+.sil-h { width: 64px; }
+td.sil svg { display: block; }
+.cat-detail { background: var(--surface-1); border-left: 1px solid var(--line); overflow-y: auto; padding: 16px 18px 28px; }
+#errors { position: fixed; bottom: 8px; left: 8px; }
+@media (max-width: 1000px) {
+  body.catalogue { overflow: auto; }
+  .cat-wrap { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .cat-main { padding: 14px 12px 20px; }
+  .cat-detail { border-left: 0; border-top: 1px solid var(--line); }
+  .cat-main { overflow: visible; }
+  table.cat .hide-s { display: none; }
+}

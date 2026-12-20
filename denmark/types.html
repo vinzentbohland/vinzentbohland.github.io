@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wind turbine types in Denmark | Vinzent Bohland</title>
+<meta name="description" content="Catalogue of the wind turbine types operating in Denmark, grouped from the Danish Energy Agency register, with rated power, rotor, hub height, counts, datasheet links and power curves.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1d2733" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1116" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://vinzentbohland.github.io/denmark/types.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vinzentbohland.github.io/denmark/types.html">
+<meta property="og:title" content="Wind turbine types operating in Denmark">
+<meta property="og:description" content="Catalogue of the wind turbine types operating in Denmark, grouped from the Danish Energy Agency register, with rated power, rotor, hub height, counts, datasheet links and power curves.">
+<meta property="og:image" content="https://vinzentbohland.github.io/img/og-denmark.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of Denmark with every wind turbine as a coloured dot">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="types.css">
+<script src="vendor/deck.gl.min.js"></script>
+</head>
+<body class="catalogue app">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="brand" href="/" aria-label="Vinzent Bohland, home"><img src="/favicon.svg" alt="VB monogram logo" width="28" height="28"><span>Vinzent Bohland</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/turbine.html">3D model</a>
+      <a href="/turbine-simulation.html">Simulation</a>
+      <a href="/controller.html">Controller</a>
+      <a href="/farm.html">Farm</a>
+      <a href="/blade.html">Blade</a>
+      <a href="/denmark/" aria-current="page">Denmark</a>
+    </nav>
+  </div>
+</header>
+<div class="cat-wrap">
+  <main class="cat-main" id="main">
+    <header class="top">
+      <h1>Turbine type catalogue</h1>
+      <nav class="app-tabs" aria-label="Map pages"><a href="./">Map</a><a href="types.html" aria-current="page">Type catalogue</a><a href="reports.html">Reports</a></nav>
+    </header>
+    <p class="sub" id="intro">&nbsp;</p>
+    <div class="cat-tools">
+      <input id="filter" type="search" placeholder="Filter by name, manufacturer, register spelling…" aria-label="Filter types">
+      <div class="chips" id="lineage" role="group" aria-label="Manufacturer"></div>
+      <label class="chk"><input type="checkbox" id="links-only"> with datasheet or spec link</label>
+    </div>
+    <div class="cat-table">
+      <table class="cat" id="cat">
+        <thead><tr>
+          <th data-k="sil" class="sil-h" title="Silhouettes to one common scale">Size</th>
+          <th data-k="name">Type</th>
+          <th data-k="kw" class="r">Rated</th>
+          <th data-k="rotor" class="r">Rotor</th>
+          <th data-k="sp" class="r hide-s" title="Rated power per swept area">W/m²</th>
+          <th data-k="hub" class="r hide-s" title="Median registered hub height in Denmark">Hub</th>
+          <th data-k="n" class="r">In DK</th>
+          <th data-k="mw" class="r hide-s">MW</th>
+          <th data-k="first" class="r hide-s">Years</th>
+          <th data-k="links" class="r hide-s" title="Datasheet / spec / power-curve sources">Links</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="muted" id="foot"></p>
+    <nav class="panel-foot" aria-label="Footer"><a href="/">Home</a><a href="/turbine.html">3D model</a><a href="/turbine-simulation.html">Simulation</a><a href="/controller.html">Controller</a><a href="/farm.html">Farm</a><a href="/blade.html">Blade</a><a href="/privacy.html">Privacy</a></nav>
+  </main>
+  <aside class="cat-detail" id="detail">
+    <div class="muted" style="padding:40px 10px">Select a type to see it in 3D, with its data and links.</div>
+  </aside>
+</div>
+<div id="errors" role="alert"></div>
+<script type="module" src="types.js"></script>
+</body>
+</html>
