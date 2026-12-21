@@ -179,7 +179,8 @@ function drawSection() {
       const A = pts[cs % NC], Bp = pts[cp % NC], ia = cs % NC, ib = cp % NC;
       const na = nrmAt(ia), nb = nrmAt(ib), ka = 3 * (er * NE + Math.min(NE - 1, ia >> 1)), kb = 3 * (er * NE + Math.min(NE - 1, ib >> 1));
       const da = (T[ka] + T[ka + 1] + T[ka + 2]) * 1e-4 * ex, db = (T[kb] + T[kb + 1] + T[kb + 2]) * 1e-4 * ex;
-      const ie = Math.max(0, Math.min(er - (wr0 >> 1), L.web_t[w].length - 1)), t = L.web_t[w][ie] || 0.04;
+      // web_t holds NW = 4 elements across the web per element row
+      const ie = Math.max(0, Math.min(4 * (er - (wr0 >> 1)), L.web_t[w].length - 1)), t = L.web_t[w][ie] || 0.04;
       g.strokeStyle = MATC()[3]; g.lineWidth = Math.max(2, t * sc * ex);
       g.beginPath(); g.moveTo(SX(A[1] + na[1] * da), SY(A[0] + na[0] * da)); g.lineTo(SX(Bp[1] + nb[1] * db), SY(Bp[0] + nb[0] * db)); g.stroke();
     });
