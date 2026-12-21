@@ -22,7 +22,7 @@
     <meta property="og:image:alt" content="Vinzent Bohland, PhD fellow in wind energy at DTU">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="styles.css">
-    <script type="module" src="blade/blade.min.js?v=1"></script>
+    <script type="module" src="blade/blade.min.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -102,10 +102,10 @@
                 <li><b>Skins</b><span id="sec-skin">–</span><small class="meta">glass, inside + outside</small></li>
             </ul>
         </div>
-        <p class="meta wide"><span class="key" style="background:var(--ink)"></span>carbon <span class="key key-3"></span>unidirectional glass <span class="key key-2"></span>foam core <span class="key" style="background:#c3cad1"></span>glass skins (triaxial, biaxial in the webs). The laminate is drawn thicker than it is (slider) so that the thin skins stay visible.</p>
+        <p class="meta wide"><span class="key" style="background:var(--ink)"></span>carbon <span class="key key-3"></span>unidirectional glass <span class="key key-2"></span>foam core <span class="key" style="background:#c3cad1"></span>glass skins (triaxial, biaxial in the webs). The laminate is drawn thicker than it is (slider) so that the thin skins stay visible. Where the reference layup has unidirectional glass at the leading edge (10–80 % of the span), it is only 2–3 mm thick with no foam under it, so it shows as a thin line there.</p>
         <details>
             <summary>Technical details</summary>
-            <p>The geometry and layup come from the turbine's official windIO ontology file (<code>WT_Ontology/IEA-15-240-RWT.yaml</code>): chord, twist, relative thickness, and the FFA-W3 airfoil family for the outer shape, and for the structure 11 layers along the outer surface (gelcoat, triaxial skins inside and outside, carbon spar caps, unidirectional glass at the leading and trailing edges, and foam fillers) plus the two webs (biaxial glass around foam). Each layer is given as a thickness along the span and a start and end position along the section perimeter. The model lumps these into three plies at every point: the outer skin, the "core" level (spar cap, edge reinforcement or foam, mixed by how much of an element each layer covers), and the inner skin. Mixed plies get thickness-weighted stiffnesses, which conserves mass and in-plane stiffness. Materials are orthotropic with the windIO constants, fibre direction along the span. The flatback trailing edges of the thick inboard airfoils are closed over the last 8 % of the chord.</p>
+            <p>The geometry and layup come from the turbine's official windIO ontology file (<code>WT_Ontology/IEA-15-240-RWT.yaml</code>): chord, twist, relative thickness, and the FFA-W3 airfoil family for the outer shape, and for the structure 12 layers along the outer surface (gelcoat, triaxial skins inside and outside, carbon spar caps, unidirectional glass at the leading and trailing edges, and foam fillers) plus the two webs (biaxial glass around foam). Each layer is given as a thickness along the span and a start and end position along the section perimeter. The model lumps these into three plies at every point: the outer skin, the "core" level (spar cap, edge reinforcement or foam, mixed by how much of an element each layer covers), and the inner skin. Mixed plies get thickness-weighted stiffnesses, which conserves mass and in-plane stiffness. Materials are orthotropic with the windIO constants, fibre direction along the span. The flatback trailing edges of the thick inboard airfoils are closed over the last 8 % of the chord.</p>
         </details>
     </section>
 
