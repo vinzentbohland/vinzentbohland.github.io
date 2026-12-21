@@ -5,12 +5,13 @@ hourly, and by hand). Pages source: Settings > Pages > Source "GitHub Actions".
 
 ## Denmark wind turbine map (`/denmark/`)
 
-A public copy of the local `denmark-wind-map` project. Everything loads from this site:
+Built entirely from this repository; nothing depends on another project.
 
-- `denmark/data/*.json`: register data, refreshed with `python3 tools/denmark_sync.py ~/Claude/denmark-wind-map`
-  after a new register release (every two months). The script drops values copied from thewindpower.net, whose
-  terms forbid reuse; links to their pages stay. HTML, JS and CSS in `denmark/` are the site's own version and are
-  not overwritten by the sync.
+- `denmark/data/*.json` (except `wind.json`): turbines, types, production, removed turbines, reports and history,
+  built by the pipeline in `tools/denmark/` from the Danish Energy Agency's turbine register.
+  `.github/workflows/denmark-data.yml` downloads the register every Monday (it is released about every two months),
+  rebuilds and tests the data, and commits it to `main` when anything changed. It also runs when the curated inputs
+  in `tools/denmark/data/` change on `main`, and by hand. See `tools/denmark/README.md`.
 - `denmark/data/wind.json`: modelled wind, written by `tools/denmark_wind.py` (Open-Meteo, CC BY 4.0) in the
   hourly workflow run, not committed.
 - `denmark/basemap/`: vector tiles from OpenStreetMap via Overture Maps and their fonts; see `tools/basemap/`.
