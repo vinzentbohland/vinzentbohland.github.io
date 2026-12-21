@@ -1,0 +1,66 @@
+# Rebuilds the Denmark map's turbine data (denmark/data/) from the Danish Energy Agency's register.
+# Weekly (the register is released about every two months), when the pipeline or its curated inputs change on main,
+# and by hand. Commits the data to main only if it changed and every check passed; then starts a deploy.
+name: Denmark map data
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  push:
+    branches: [main]
+    paths: ["tools/denmark/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: denmark-data
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/denmark
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tools/denmark/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Download the register and rebuild the data
+        run: python -m pipeline
+      - name: Check the data
+        run: python -m pytest -q
+      - name: Check the page code against the data
+        working-directory: .
+        run: for t in denmark/test/*.test.mjs; do node "$t"; done
+      - name: Commit if changed
+        id: commit
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- denmark/data; then
+            echo "No change in the data."
+            exit 0
+          fi
+          git diff --stat -- denmark/data
+          release=$(python3 -c "import json; print(json.load(open('tools/denmark/raw/release.json'))['vinddata.xlsx']['text'])")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add denmark/data
+          git commit -m "Denmark map: rebuild data ($release)"
+          pushed=no
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then pushed=yes; break; fi
+            sleep 10
+          done
+          [ "$pushed" = yes ] || { echo "Could not push the new data."; exit 1; }
+          # a push with the workflow token does not start other workflows: deploy explicitly
+          gh workflow run pages.yml --ref main
